@@ -58,7 +58,10 @@
    "live",
    "record",
    "remote",
-   "watch"
+   "watch",
+   "bracket",
+   "standings",
+   "doubles"
   ]
  },
  {
