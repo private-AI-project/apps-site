@@ -10,6 +10,7 @@ if ! "$PY" -c 'import PIL' 2>/dev/null; then
   uv venv -q --python 3.13 .venv && uv pip install -q --python "$PY" pillow
 fi
 [ -d "$MAIN/node_modules" ] || (cd "$MAIN" && npm ci)
+python3 "$MAIN/scripts/blog_cover.py" --check || { echo "배포 멈춤: 대표 그림 없는 글이 있다(판 카드 #216)"; exit 1; }
 TARGET=new "$PY" tools/build.py >/dev/null
 (cd "$MAIN" && SITE_TARGET=app npm run build >/dev/null)
 for d in tools days blog _astro c g s game og apps work; do
