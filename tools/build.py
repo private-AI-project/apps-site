@@ -505,7 +505,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
 .cardup{position:absolute;left:50%;width:calc(var(--w)*1.16);border-radius:calc(var(--w)*.05);border:1px solid rgba(255,255,255,.18);box-shadow:0 26px 60px rgba(0,0,0,.65);transform:translate(-50%,0);animation:cup 6.5s cubic-bezier(.2,.8,.2,1) infinite}@keyframes cup{0%{opacity:0;transform:translate(-50%,46px)}14%,82%{opacity:1;transform:translate(-50%,0)}94%,100%{opacity:0;transform:translate(-50%,46px)}}
 .cardup.pulse{animation:cpl 6s ease-in-out infinite}@keyframes cpl{0%,100%{transform:translate(-50%,0) scale(1)}12%{transform:translate(-50%,0) scale(1.06)}24%{transform:translate(-50%,0) scale(1)}}
 .faq{padding:clamp(56px,7vw,90px) 0;border-top:1px solid #1B2135}.faq .in{max-width:820px}.faq h2{font-family:"Nanum Myeongjo",serif;font-size:clamp(24px,3vw,34px);font-weight:800;margin:0 0 22px}.faq details{border-bottom:1px solid #232A42;padding:18px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px}.faq p{margin:12px 0 0;color:#8A93AD;line-height:1.75}
-@media(max-width:900px){.hero .in,.page .in,.tts .in,.feat .in,.why .grid{grid-template-columns:1fr}.feat.rev .tx{order:0}.stage{height:420px;gap:12px}.stage .phone{--w:min(42vw,170px)}.stage .phone:last-child{margin-top:50px}.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.paper{height:400px}}"""
+@media(max-width:900px){.hero .in,.page .in,.tts .in,.feat .in,.why .grid{grid-template-columns:minmax(0,1fr)}.feat.rev .tx{order:0}.stage{height:420px;gap:12px}.stage .phone{--w:min(42vw,170px)}.stage .phone:last-child{margin-top:50px}.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.paper{height:400px}}"""
 stars = "".join(f'<i class="star" style="left:{x}%;top:{y}%;animation-delay:-{d}s"></i>' for x, y, d in [(8,12,0),(22,30,1.2),(46,8,2.4),(64,22,.6),(84,10,3.1),(92,40,1.8),(30,70,2.7),(74,66,.3),(56,86,3.6),(12,54,1.1)])
 sents = "".join(f"<span>{e(t)}</span> " for t in SAMPLE)
 paras = "".join(f"<p>{e(t)}</p>" for t in SAMPLE)
@@ -513,17 +513,18 @@ paras = "".join(f"<p>{e(t)}</p>" for t in SAMPLE)
 def ck_crop(name, box, dst, w=900):
     im = Image.open(os.path.join(a["raw_dir"], name + ".png")).convert("RGB").crop(box); im = im.resize((w, int(im.height * w / im.width)))
     im.save(f"{OUT}/chaekkan/{dst}.webp", "WEBP", quality=86); return f"{dst}.webp"
-CK_MARK = ck_crop("s6_mark_tab", (40, 1380, 1280, 1990), "card-mark"); CK_TOC = ck_crop("s7_pdf_toc", (40, 1385, 1280, 1985), "card-toc"); CK_VOL = ck_crop("s8_settings", (56, 1040, 1264, 1232), "card-vol")
+CK_MARK = ck_crop("s6_mark_tab", (40, 1380, 1280, 1990), "card-mark"); CK_TOC = ck_crop("s7_pdf_toc", (40, 1385, 1280, 1985), "card-toc"); CK_FREE = ck_crop("s9_free", (8, 905, 1312, 1500), "card-free"); CK_WIFI = ck_crop("s10_wifi", (16, 496, 1304, 1190), "card-wifi")   # 1.5: 고전 받기·PC에서 넣기(스토어 스크린샷과 같은 조각)
 def ck_tx(x): return f"""<div class="tx r"><span class="k">{e(x['kicker'])}</span>{'<span class="pro">Pro</span>' if x.get('pro') else ''}<h3>{br(x['title'])}</h3>{'<p>' + e(x['body']) + '</p>' if x.get('body') else ''}</div>"""
 def ck_feat(k, vis, rev, cls=""): return f"""<section class="feat{' rev' if rev else ''} {cls}"><div class="in">{ck_tx(SCN[k])}<div class="vis r d1">{vis}</div></div></section>"""
 SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
-RES = m["scenes"][1]
-feats_a = f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{phone(S["s1_library"], "책장의 이어서 카드")}</div></div></section>"""
+RES = sc["s1_library"]
+feats_a = ck_feat("s9_free", phone(S["s9_free"], "고전 목록") + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="한국 근대 문학 인기 목록에서 받기" loading="lazy">', False)   # 1.5
+feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{phone(S["s1_library"], "책장의 이어서 카드")}</div></div></section>"""
 feats_a += ck_feat("s3_translate", f"""<div class="phone tr"><img src="{S['s3_original']}" alt="중국어 원문" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="한국어 번역과 원문" loading="lazy"></div>""", False)
 feats = ck_feat("s5_webtoon", f"""<div class="phone"><div class="scr"><img src="{WT}" alt="세로 스크롤 만화" id="wti"></div></div>""", True, "wt")
 feats += ck_feat("s6_mark", phone(S["s6_mark"], "형광펜 칠한 문단") + f'<img class="cardup" style="top:56%" src="{CK_MARK}" alt="형광펜 모아 보기" loading="lazy">', False)
 feats += ck_feat("s7_pdf", phone(S["s7_pdf"], "PDF 리더") + f'<img class="cardup" style="top:50%" src="{CK_TOC}" alt="PDF 목차" loading="lazy">', True)
-feats += ck_feat("s8_settings", phone(S["s8_settings"], "설정") + f'<img class="cardup pulse" style="top:35.5%" src="{CK_VOL}" alt="음량 버튼으로 쪽 넘기기 켜짐" loading="lazy">', False)
+feats += ck_feat("s10_wifi", phone(S["s10_wifi"], "PC에서 책 넣기") + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="PC 브라우저 주소와 숫자 4자리" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)
 faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in m["faq"])
 rd, ts = sc["s2_reader"], sc["s4_tts"]
 body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(a['ko_name'])}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a)}
@@ -536,7 +537,7 @@ body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span clas
 <section class="tts"><div class="in"><div class="read r" id="rd">{sents}<div class="bar"><span class="pl"><i></i><i></i></span><span class="wv">{'<i></i>' * 14}</span></div></div>
 <div class="r d1"><span class="k">{e(ts['kicker'])}</span><h2>{br(ts['title'])}</h2><p class="d">{e(ts['body'])}</p></div></div></section>
 {feats}
-<section class="why"><div class="in grid">{''.join(f'<div class="r d{i}"><h4>{e(w["title"])}</h4><p>{e(w["body"])}</p></div>' for i,w in enumerate(m['why']))}</div></section>
+<section class="why"><div class="in grid">{''.join(f'<div class="r d{i % 4}"><h4>{e(w["title"])}</h4><p>{e(w["body"])}</p></div>' for i,w in enumerate(m['why']))}</div></section>
 <section class="faq"><div class="in"><h2>자주 묻는 질문</h2>{faq}</div></section>
 <section class="end r"><img src="icon.png" alt=""><h2>{e(m['cta'])}</h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>"""
 js = """const fs=document.getElementById('fs'),tx=document.getElementById('tx'),pp=document.getElementById('pp'),fv=document.getElementById('fv');
