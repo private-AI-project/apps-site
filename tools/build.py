@@ -267,7 +267,9 @@ ICON = {"scan": '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a
         "qrMake": '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2"/>',
         "cutout": '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/>',
         "forms": '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 15h6M10 18h3"/>',
-        "videoCompress": '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3M9.5 9v6m-2-2 2 2 2-2"/>'}
+        "videoCompress": '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3M9.5 9v6m-2-2 2 2 2-2"/>',
+        "videoAudio": '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+        "watermark": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 11 4-4M7 17l10-10M13 17l4-4"/>'}
 tiles = "".join(f"""<div class="tool r d{i%3}"><svg viewBox="0 0 24 24">{ICON[k]}</svg><b>{e(t)}</b><span>{e(s)}</span></div>""" for i, (k, t, s) in enumerate(TOOLS))
 css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#fff;color:#0F1424}nav{background:rgba(255,255,255,.85);border-bottom:1px solid #EEF0F4}
 .hero{padding:clamp(40px,7vh,88px) 0 0;text-align:center;overflow:hidden}.hero .chip{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#315DFE}.hero .chip img{width:40px;height:40px;border-radius:10px}
@@ -281,7 +283,7 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .tools{padding:clamp(80px,11vw,140px) 0}.tools h2{text-align:center;font-size:clamp(32px,4.6vw,54px);letter-spacing:-.05em;margin:0 0 50px;font-weight:800}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .tool{background:#F5F7FB;border-radius:26px;padding:28px 24px;min-height:190px;display:flex;flex-direction:column;transition:transform .2s,background .2s}.tool:hover{transform:translateY(-4px);background:#EDF1FF}
 .tool svg{width:34px;height:34px;fill:none;stroke:#315DFE;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}.tool b{font-size:19px;letter-spacing:-.02em;margin-top:30px}.tool span{font-size:14px;color:#5B6478;margin-top:6px}
-.tool:first-child{grid-column:span 2;grid-row:span 2;background:#315DFE;color:#fff}.tool:nth-last-child(-n+3){grid-column:span 2}.tool:first-child svg{stroke:#fff;width:52px;height:52px}.tool:first-child b{font-size:30px}.tool:first-child span{color:#C9D5FF;font-size:17px}
+.tool:first-child{grid-column:span 2;grid-row:span 2;background:#315DFE;color:#fff}.tool:last-child{grid-column:span 2}.tool:first-child svg{stroke:#fff;width:52px;height:52px}.tool:first-child b{font-size:30px}.tool:first-child span{color:#C9D5FF;font-size:17px}
 .feat{padding:clamp(72px,10vw,120px) 0;border-top:1px solid #EEF0F4}.feat .in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.feat.rev .tx{order:2}.feat .vis{display:flex;justify-content:center}.feat .phone{--w:clamp(220px,min(22vw,38vh),280px)}
 .feat .k{color:#315DFE;font-weight:700}.feat h3{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;line-height:1.18;margin:14px 0 18px;font-weight:800}.feat p{font-size:18px;color:#5B6478;line-height:1.7;margin:0;max-width:430px}
 .end{padding:120px 24px;text-align:center;background:#F5F7FB}.end img{width:96px;height:96px;border-radius:24px;margin:0 auto 24px}.end h2{font-size:clamp(30px,4.6vw,52px);letter-spacing:-.05em;margin:0 0 30px;font-weight:800}.end small{display:block;margin-top:20px;color:#8A93A6}.end small a{text-decoration:underline}
