@@ -366,6 +366,17 @@
     "title": "데시벨(dB) 수치로 / 바로 기록해요"
    },
    {
+    "screen": "camera",
+    "kicker": "상황까지 남길 때",
+    "title": "dB와 시각을 / 영상으로 기록해요",
+    "pro": true
+   },
+   {
+    "screen": "sound",
+    "kicker": "보낼 부분 고를 때",
+    "title": "필요한 구간만 / 잘라 보내요"
+   },
+   {
     "screen": "steps",
     "kicker": "뭘 해야 할지 막막할 때",
     "title": "5단계로 구성된 / 체크리스트를 확인해요"
@@ -379,6 +390,12 @@
     "screen": "auto",
     "kicker": "자기 전 켜 두면",
     "title": "밤사이 소음을 / 자동 저장해요",
+    "pro": true
+   },
+   {
+    "screen": "hour",
+    "kicker": "자동 기록 볼 때",
+    "title": "1시간씩 묶어서 / 평균 최고를 봐요",
     "pro": true
    },
    {
