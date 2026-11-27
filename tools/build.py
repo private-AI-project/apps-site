@@ -180,7 +180,7 @@ bento = f"""<div class="bento">
 <div class="cell sh r d1" style="background:#FFF3C9"><div class="t"><span class="k">{e(sc['share']['kicker'])}</span><h3>{br(sc['share']['title'])}</h3></div>{phone(S['share'],'결과 공유','sm')}</div>
 </div>"""
 css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#FFF8F1;color:#2A1A10}nav{background:rgba(255,248,241,.85)}
-.hero{position:relative;padding:clamp(40px,6vh,80px) 0 24px;overflow:hidden}.hero .in{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px}
+.hero{position:relative;padding:clamp(40px,6vh,80px) 0 24px;overflow-x:clip;overflow-y:visible}.hero .in{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px}
 .hero h1{font-size:clamp(44px,5.8vw,80px);line-height:1.08;letter-spacing:-.045em;font-weight:900;margin:24px 0 20px}.hero p{font-size:clamp(17px,1.4vw,20px);line-height:1.6;opacity:.75;margin:0 0 34px;max-width:440px}
 .chip{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1;background:#fff;padding:6px 16px 6px 6px;border-radius:16px;box-shadow:0 6px 18px rgba(255,122,61,.14)}.chip img{width:36px;height:36px;border-radius:10px}
 .btn.main{background:#FF7A3D;color:#fff;box-shadow:0 10px 24px rgba(255,122,61,.35)}
