@@ -431,6 +431,7 @@ const step=()=>{if(t>=11.2){hist=[];t=0}if(t<10){if(Math.random()<.07)lvl=60+Mat
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){[41,44,52,66,71,63,55,49,46,58,69,74,67,59,53,48,45,51,64,70,66,60,54,50,57,63,68,65,61,62].forEach(v=>hist.push(v));t=3;draw();return}
 let id=null;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!id)id=setInterval(step,100);else if(!e.isIntersecting&&id){clearInterval(id);id=null}})).observe(mp);draw()});"""
 def phone_live(src, alt): return f'<div class="phone"><img src="{src}" alt="{e(alt)}" loading="lazy">{MEASURE}</div>'
+def phone_cam(src, alt): return f'<div class="phone"><img src="{src}" alt="{e(alt)}" loading="lazy">{CAMERA}</div>'
 # 장면별 움직임(앱 실제 문구·시연 데이터 숫자만). .vis 안에 겹쳐 두고, 화면에 들어오면(.on) 반복. 모션 줄이기면 정지.
 PAPER = save("raw/floorlog/paper.png", f"{OUT}/floorlog/paper.webp", 700)   # 1.4: 앱이 만든 관리사무소 알림 서류 첫 쪽(시연 데이터 23건, 스토어 4장과 같은 종이)
 css += """.vis{position:relative}.ov{position:absolute;z-index:3;pointer-events:none;font-family:"Pretendard Variable",Pretendard,sans-serif}
@@ -465,17 +466,62 @@ OVER = {
  "doc": f'<img class="ov pp" src="{PAPER}" alt="">',
  "steps": '<div class="ov ck cardx"><span class="st go"><i></i>관리사무소에 알리기</span><span class="st nx"><i></i>층간소음관리위원회에 조정 신청</span><span class="st lt"><i></i>이웃사이센터 상담</span><span class="st lt"><i></i>분쟁조정위원회에 조정 신청</span><span class="st lt"><i></i>민사소송</span></div>',   # 1.4 해결 탭 5단계(DisputeSteps 이름 그대로) — 1단계 체크 → 2단계 차례
 }
+# v1.5.1(2026-11-27, 판 카드 #430, 사장님: 각 장면에 모두 움직임) — 1.5에서 더한 카메라·구간 자르기·1시간 묶음 장면에도 움직임.
+# 카메라: 캡처 속 dB 판(16,689,236×133pt)·녹화 시간(321,81,103×30pt / 화면 440×956pt)에 같은 모양 판을 겹쳐 시각·파형·dB·녹화 시간이 흐름(앱 DbWaveSpec 30칸·StoreDemo.levelSequence).
+# 위치 = .phone 안쪽(베젤 .034, 높이 2.1047w, object-fit:cover 가로 잘림 .0184w) 기준 pt×(2.1047w/956).
+css += """.phone .cs{position:absolute;left:calc(var(--w,280px)*.0508);top:calc(var(--w,280px)*1.5509);width:calc(var(--w,280px)*.5196);height:calc(var(--w,280px)*.2928);container-type:inline-size;z-index:2}
+.csi{--u:calc(100cqw/236);position:absolute;inset:0;background:#34312F;border-radius:calc(var(--u)*14);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--u)*12);font-family:"Pretendard Variable",Pretendard,sans-serif;line-height:1.1;overflow:hidden}
+.csi .tm{font-size:calc(var(--u)*13);font-weight:600;font-variant-numeric:tabular-nums}.csi .wv{height:calc(var(--u)*34);width:calc(var(--u)*212);margin:calc(var(--u)*5) 0;display:flex;align-items:center;justify-content:space-between}.csi .wv b{display:block;width:calc(var(--u)*4.4);border-radius:99px;background:#fff}
+.csi .db{font-size:calc(var(--u)*33);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.csi small{font-size:calc(var(--u)*11);opacity:.75;margin-top:calc(var(--u)*2)}
+.phone .cp{position:absolute;left:calc(var(--w,280px)*.7223);top:calc(var(--w,280px)*.2123);width:calc(var(--w,280px)*.2268);height:calc(var(--w,280px)*.066);container-type:inline-size;z-index:2}
+.cpi{position:absolute;inset:0;border-radius:99px;background:#C0673E;color:#fff;display:flex;align-items:center;justify-content:center;font:600 calc(100cqw*15/103)/1 "Pretendard Variable",Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+.trm{left:50%;bottom:26px;transform:translateX(-50%);width:min(88%,360px)}.trm>b{display:block;font-size:15px;margin:0 0 10px}.trm .tw{position:relative;height:64px}.trm .bars{position:absolute;inset:0;display:flex;align-items:center;gap:2px}.trm .bars i{flex:1;border-radius:99px;background:#C9D0CF}.trm .bars.in i{background:#2C6A68}
+.trm .bars.in{clip-path:inset(0 0 0 0)}.trm .sel{position:absolute;top:0;bottom:0;left:0;right:0;border:2px solid #2C6A68;border-radius:8px}.trm .sel:before,.trm .sel:after{content:"";position:absolute;top:50%;width:6px;height:28px;margin-top:-14px;border-radius:3px;background:#2C6A68}.trm .sel:before{left:-4px}.trm .sel:after{right:-4px}
+.trm .rg{position:relative;height:20px;margin-top:10px;font-size:14px}.trm .rg span{position:absolute;inset:0;display:flex;justify-content:space-between}.trm .rg span em{font-style:normal;color:#5B6470;font-weight:400}.trm .rg span{font-weight:700;font-variant-numeric:tabular-nums}.trm .rg .b{opacity:0}
+.trm .go{margin-top:12px;text-align:center;font-size:14px;font-weight:700;color:#fff;background:#2C6A68;border-radius:12px;padding:10px;opacity:.35}
+.on .trm .sel{animation:trs 7s cubic-bezier(.4,0,.2,1) infinite}.on .trm .bars.in{animation:trc 7s cubic-bezier(.4,0,.2,1) infinite}.on .trm .rg .a{animation:tra 7s infinite}.on .trm .rg .b{animation:trb 7s infinite}.on .trm .go{animation:trg 7s infinite}
+@keyframes trs{0%,12%{left:0;right:0}40%,88%{left:28%;right:48%}98%,100%{left:0;right:0}}@keyframes trc{0%,12%{clip-path:inset(0 0 0 0)}40%,88%{clip-path:inset(0 48% 0 28%)}98%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes tra{0%,24%{opacity:1}30%,90%{opacity:0}97%,100%{opacity:1}}@keyframes trb{0%,26%{opacity:0}34%,88%{opacity:1}95%,100%{opacity:0}}@keyframes trg{0%,44%{opacity:.35;transform:none}52%{opacity:1;transform:scale(1.04)}58%,88%{opacity:1;transform:none}96%,100%{opacity:.35}}
+@media(max-width:900px){.row .vis:has(.cs) .phone{margin-top:-100px}}   /* 휴대폰 폭: 화면 아래쪽 dB 판이 보이게 올림 */
+.hr{left:50%;bottom:24px;transform:translateX(-50%);width:min(88%,360px)}.hr .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;margin:0 0 10px}.hr .hd small{font-size:12px;color:#5B6470;font-weight:600}
+.hr .ch{position:relative;height:70px;display:flex;align-items:flex-end;gap:1px;border-bottom:1px solid #D5DBDA}.hr .ch i{flex:1;background:#2C6A68;opacity:.8;border-radius:2px 2px 0 0;transform:scaleY(0);transform-origin:bottom}.hr .ch i.up{background:#C0673E;opacity:1}
+.hr .ch .ln{position:absolute;left:0;right:0;border-top:1.5px dashed #C0673E}.hr .ch .ln em{position:absolute;right:0;top:-16px;font-style:normal;font-size:11px;font-weight:700;color:#C0673E}
+.hr .ch .pk{position:absolute;top:-2px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#C0673E;opacity:0}
+.hr .ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px;color:#5B6470}.hr .ft b{display:block;font-size:20px;color:#C0673E;font-weight:700;font-variant-numeric:tabular-nums}
+.on .hr .ch i{animation:hrb 7s cubic-bezier(.3,1.2,.5,1) infinite;animation-delay:calc(var(--i)*45ms)}.on .hr .ch .pk{animation:hrp 7s infinite;animation-delay:calc(var(--i)*45ms)}
+@keyframes hrb{0%{transform:scaleY(0)}6%,86%{transform:scaleY(1)}96%,100%{transform:scaleY(0)}}@keyframes hrp{0%,4%{opacity:0;transform:scale(.3)}8%,86%{opacity:1;transform:none}96%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.on .trm *,.on .hr *{animation:none!important}.trm .sel{left:28%;right:48%}.trm .bars.in{clip-path:inset(0 48% 0 28%)}.trm .rg .a{opacity:0}.trm .rg .b,.trm .go{opacity:1}.hr .ch i{transform:none}.hr .ch .pk{opacity:1}}"""
+CAMERA = '<div class="cs" aria-hidden="true"><div class="csi"><span class="tm">2026.11.26 (목) 09:41:12</span><div class="wv"></div><span class="db">약 62 dB</span><small>' + e("층간소음 기록 · 휴대폰 참고 측정") + '</small></div></div><div class="cp" aria-hidden="true"><div class="cpi">0:12 / 3:00</div></div>'   # V15Copy.cameraStamp
+CAMERA_JS = """document.querySelectorAll('.cs').forEach(cs=>{const ph=cs.parentNode,wv=cs.querySelector('.wv'),db=cs.querySelector('.db'),tm=cs.querySelector('.tm'),cp=ph.querySelector('.cpi');const N=30,SEQ=[41,44,52,66,71,63,55,49,46,58,69,74,67,59,53,48,45,51,64,70,66,60,54,50,57,63,68,65,61,62],bars=[];for(let i=0;i<N;i++){const b=document.createElement('b');wv.appendChild(b);bars.push(b)}
+let hist=[],k=0;const norm=v=>Math.min(1,Math.max(.06,(v-35)/50));
+const draw=()=>{const h=wv.getBoundingClientRect().height,pad=N-hist.length;bars.forEach((b,i)=>{const v=i<pad?null:hist[i-pad];b.style.height=(v==null?3:Math.max(h*norm(v),3))+'px';b.style.opacity=v==null?.25:(i==N-1?1:.5+.5*i/N)});const cur=hist[hist.length-1];db.textContent=cur?'약 '+Math.round(cur)+' dB':'— dB';const s=12+Math.floor(k/10);tm.textContent='2026.11.26 (목) 09:41:'+String(s).padStart(2,'0');if(cp)cp.textContent='0:'+String(s).padStart(2,'0')+' / 3:00'};
+const step=()=>{if(k>=180){hist=[];k=0}const v=k<SEQ.length?SEQ[k]:(Math.random()<.08?60+Math.random()*14:46+Math.random()*12);hist.push(v);if(hist.length>N)hist.shift();k++;draw()};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){SEQ.forEach(v=>hist.push(v));k=30;draw();return}
+let id=null;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!id)id=setInterval(step,100);else if(!e.isIntersecting&&id){clearInterval(id);id=null}})).observe(cs);draw()});"""
+TRIM = [.35,.5,.42,.6,.3,.45,.55,.38,.7,.52,.4,.33,.62,.85,.95,.72,.9,.8,.66,.92,.78,.58,.44,.36,.5,.41,.3,.46,.39,.28,.42,.35,.3,.38,.26,.33]   # 보기용 막대 높이(1분 15초 발걸음 기록, 가운데 쿵 소리)
+OVER["sound"] = ('<div class="ov trm cardx"><b>' + e("보낼 구간 고르기") + '</b><div class="tw"><div class="bars">' + "".join(f'<i style="height:{v*100:.0f}%"></i>' for v in TRIM) + '</div><div class="bars in">' + "".join(f'<i style="height:{v*100:.0f}%"></i>' for v in TRIM) + '</div><div class="sel"></div></div>'
+                 '<div class="rg"><span class="a">0:00 ~ 1:15<em>1분 15초</em></span><span class="b">0:21 ~ 0:39<em>18초</em></span></div><div class="go">' + e("이 구간 보내기") + '</div></div>')   # ClipTrimView·V15Copy 문구 그대로
+HOUR = [31,30,29,30,32,31,30,29,28,29,30,33,35,36,34,32,31,30,29,30,31,32,30,29,28,29,30,31,33,35,37,36,34,31,30,29,28,29,30,31,30,29,30,32,34,35,33,31,30,29,28,29,30,31,30,29,28,29,30,29]   # 1분 평균 60칸(시연: 11월 25일 오후 11:00부터 60분, 최고 37dB·기준 34dB)
+PEAKS = [12, 29, 31, 45]   # 최고 기준(52dB) 넘은 분 — 시연 '최고 기준 넘음 4회'
+def _y(v): return (v - 24) / (38 - 24) * 100
+OVER["hour"] = ('<div class="ov hr cardx"><div class="hd">11월 25일 오후 11:00부터 60분<small>밤 기준</small></div><div class="ch">'
+                + "".join(f'<i class="{"up" if v > 34 else ""}" style="--i:{i};height:{_y(v):.0f}%"></i>' for i, v in enumerate(HOUR))
+                + f'<span class="ln" style="bottom:{_y(34):.0f}%"><em>기준 34dB</em></span>'
+                + "".join(f'<span class="pk" style="--i:{i};left:{(i + .5) / 60 * 100:.1f}%"></span>' for i in PEAKS)
+                + '</div><div class="ft"><div>1분 평균 최고<b>37dB</b></div><div>최고 기준 넘음<b class="hc">0회</b></div></div></div>')
+HOUR_JS = """document.querySelectorAll('.hr').forEach(h=>{const c=h.querySelector('.hc'),P=[%s],v=h.closest('.vis');if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.textContent=P.length+'회';return}let ts=[];new MutationObserver(()=>{ts.forEach(clearTimeout);ts=[];if(!v.classList.contains('on'))return;const run=()=>{c.textContent='0회';P.forEach((i,n)=>ts.push(setTimeout(()=>c.textContent=(n+1)+'회',i*45+300)));ts.push(setTimeout(run,7000))};run()}).observe(v,{attributes:true,attributeFilter:['class']})});""" % ",".join(map(str, PEAKS))
+
 SCENE_JS = """const cobs=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('on',e.isIntersecting);const c=e.target.querySelector('.cnt b');if(c&&e.isIntersecting&&!c.dataset.run){c.dataset.run=1;const to=+c.dataset.to;if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.textContent=to+'건';return}let n=0;const id=setInterval(()=>{n++;c.textContent=n+'건';if(n>=to)clearInterval(id)},45)}}),{threshold:.35});document.querySelectorAll('.vis').forEach(v=>cobs.observe(v));"""
 HL = {"camera": "영상으로", "sound": "잘라", "hour": "1시간씩", "measure": "데시벨(dB)", "steps": "체크리스트", "doc": "간단하게 입력해", "auto": "자동", "calendar": "날짜별로", "pattern": "자세하게 분석"}   # 스토어 1.4.0 스크린샷 강조와 같게
 def hl(t, w): return br(t).replace(e(w), f"<em>{e(w)}</em>", 1) if w else br(t)
-rows = "".join(f'<div class="row r{" rev" if i % 2 else ""}"><div class="tx">{"<span class=pro>Pro</span>" if sc.get("pro") else ""}<p class="k">{e(sc["kicker"])}</p><h3>{hl(sc["title"], HL.get(sc["screen"]))}</h3></div><div class="vis">{phone_live(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "measure" else phone(S[sc["screen"]], sc["kicker"])}{OVER.get(sc["screen"], "")}</div></div>' for i, sc in enumerate(m["scenes"]))
+rows = "".join(f'<div class="row r{" rev" if i % 2 else ""}"><div class="tx">{"<span class=pro>Pro</span>" if sc.get("pro") else ""}<p class="k">{e(sc["kicker"])}</p><h3>{hl(sc["title"], HL.get(sc["screen"]))}</h3></div><div class="vis">{phone_live(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "measure" else phone_cam(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "camera" else phone(S[sc["screen"]], sc["kicker"])}{OVER.get(sc["screen"], "")}</div></div>' for i, sc in enumerate(m["scenes"]))
 body = f"""<header class="hero"><div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(a['ko_name'])}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a)}
 <div class="hstats">{''.join(f'<div><b>{e(n)}</b><span>{e(l)}</span></div>' for n,l in m['stats'])}</div></div>
 <div class="stage r d1"><i class="ring"></i><i class="ring b"></i><i class="ring c"></i><span class="fx log" style="left:0;top:16%;--d:.6s"><i class="dt"></i>오전 2:20 · 약 60dB</span><span class="fx log" style="right:0;top:34%;--d:1.4s"><i class="dt"></i>오전 1:05 · 약 54dB</span><span class="fx log" style="left:2%;top:62%;--d:2.2s"><i class="dt"></i>오전 12:30 · 발걸음/쿵쿵</span>{phone(S['record'], '소음 기록')}</div></div></header>
 <section class="scn"><div class="in">{rows}</div></section>
 <section class="note"><div class="in"><div class="card r"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><div><h3>{e(C['FL_NOTE_T'])}</h3><p>{e(C['FL_NOTE'])}</p></div></div></div></section>
 <section class="end r" style="background:linear-gradient(rgba(14,24,24,.62),rgba(14,24,24,.8)),url({a['mood']}) center/cover"><img src="icon.png" alt=""><h2>{e(m['cta'])}</h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>"""
-write(a, css, body, MEASURE_JS + SCENE_JS)
+write(a, css, body, MEASURE_JS + SCENE_JS + CAMERA_JS + HOUR_JS)
 
 # ───────────────────────── 책칸: 밤의 서재형 ─────────────────────────
 a = A["chaekkan"]; m = a["m"]; S = a["shots"]; sc = {x["screen"]: x for x in m["scenes"]}
