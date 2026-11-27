@@ -120,6 +120,10 @@
   "hero": [
    "library",
    "home"
+  ],
+  "extra_shots": [
+   "resume",
+   "audio"
   ]
  },
  {
