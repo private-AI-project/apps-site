@@ -968,7 +968,7 @@ open(f"{OUT}/index.html", "w").write(page("/", "Importants Studio", "우리의 �
     extra="".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (org, site, lst))))
 
 today = datetime.date.today().isoformat()
-open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps]) + "</urlset>\n")
+open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps] + [lp for a in apps for l, lp in ALTS.get(a['slug'], {}).items() if l != "ko"]) + "</urlset>\n")
 open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /review/\nSitemap: {BASE}/sitemap.xml\n")
 rss = "".join(f"<item><title>{e(a['seo']['store_name'])}</title><link>{BASE}/{a['slug']}/</link><guid>{BASE}/{a['slug']}/</guid><description>{e(a['seo']['description'])}</description></item>" for a in apps)
 open(f"{OUT}/rss.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Importants Studio</title><link>{BASE}/</link><description>{e(C["STUDIO_SUB"])}</description><language>ko</language><lastBuildDate>{datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>{rss}</channel></rss>\n')
