@@ -55,17 +55,23 @@ for a in APPS:
     mood = save(f"raw/ai/{a['slug']}.png", f"{d}/mood.webp", 1600) if os.path.exists(f"raw/ai/{a['slug']}.png") else ""  # AI 분위기 이미지(tools/gen_images.py)
     apps.append({**a, "m": m, "store": store, "shots": shots, "mood": mood, "rating": rating, "seo": SEO[a["slug"]]})
 A = {a["slug"]: a for a in apps}
+# 다국어(2026-11-28, 판 카드 #495): 일본어 페이지는 /ja/<앱>/, 문구는 tools/marketing_ja.json(세션이 번역, 사장님 확인).
+# 번역이 있는 앱만 위쪽 메뉴 오른쪽에 다른 언어 링크, 맨 아래에 언어 고르기를 둔다(떠 있는 버튼은 두지 않음 — 레퍼런스 21곳 중 0곳).
+MJ = L("marketing_ja.json"); UI = {"ko": C, "ja": MJ["_ui"]}
+LANGS = {"ko": "한국어", "ja": "日本語"}
+ALTS = {} if OLD else {s: {"ko": f"/{s}/", "ja": f"/ja/{s}/"} for s in MJ if not s.startswith("_") and s in A}
 
 from PIL import ImageDraw, ImageFont
 FONT = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
-def og_image(dst, bg, fg, ac, icons, name, sub, shot=None):
+FONT_JA = ("/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W5.ttc")   # 일본어 공유 그림(맥 기본 글꼴)
+def og_image(dst, bg, fg, ac, icons, name, sub, shot=None, font=None):
     """공유·검색 미리보기 1200x630: 아이콘·앱 이름·앱스토어 부제 + 화면 한 장"""
     W, H = 1200, 630; im = Image.new("RGB", (W, H), bg); dr = ImageDraw.Draw(im)
     x = 80
     for k, ic in enumerate(icons):
         i = Image.open(ic).convert("RGBA").resize((132, 132) if len(icons) == 1 else (96, 96)); mk = Image.new("L", i.size, 0)
         ImageDraw.Draw(mk).rounded_rectangle((0, 0, *i.size), radius=int(i.size[0] * .23), fill=255); im.paste(i, (x + k * 112, 120), mk)
-    f1 = ImageFont.truetype(FONT, 74 if len(name) < 10 else 60, index=6); f2 = ImageFont.truetype(FONT, 34, index=4)
+    f1 = ImageFont.truetype(FONT, 74 if len(name) < 10 else 60, index=6) if not font else ImageFont.truetype(font[0], 74 if len(name) < 10 else 60); f2 = ImageFont.truetype(FONT, 34, index=4) if not font else ImageFont.truetype(font[1], 34)
     dr.text((80, 300), name, font=f1, fill=fg)
     y = 400
     lines, cur, maxw = [], "", (560 if shot else 1040)
@@ -84,7 +90,9 @@ def og_image(dst, bg, fg, ac, icons, name, sub, shot=None):
 
 def phone(src, alt="", cls="", style=""): return f'<div class="phone {cls}" style="{style}"><img src="{src}" alt="{e(alt)}" loading="lazy"></div>'
 def land(src, alt="", cls=""): return f'<div class="phone land {cls}"><img src="{src}" alt="{e(alt)}" loading="lazy"></div>'
-def store_btn(a, cls="main"): return f'<a class="btn {cls} storebtn" data-id="{a["id"]}" data-slug="{a["slug"]}" href="{e(a["store"])}">{e(C["BTN_STORE"])}</a>' if a["released"] else f'<span class="btn soon">{e(C["SOON"])}</span>'
+def store_btn(a, cls="main", lang="ko"):
+    cc = {"ko": "kr", "ja": "jp"}[lang]; href = a["store"] if lang == "ko" else f"https://apps.apple.com/{cc}/app/id{a['id']}"
+    return f'<a class="btn {cls} storebtn" data-id="{a["id"]}" data-slug="{a["slug"]}" data-cc="{cc}" href="{e(href)}">{e(UI[lang]["BTN_STORE"])}</a>' if a["released"] else f'<span class="btn soon">{e(UI[lang]["SOON"])}</span>'
 
 BASE_CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}.in{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
@@ -104,7 +112,7 @@ PRETENDARD = "@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1
 AN = json.load(open("tools/analytics.json"))
 GA_HEAD = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={AN["ga"]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{AN["ga"]}");</script>' if AN.get("ga") else "")
 # 스토어 버튼: 어디서 왔는지(?from=tool-ladder 등, 없으면 apps-site)를 App Store 캠페인 ct로, pt가 있을 때만
-STORE_JS = "(()=>{const q=new URLSearchParams(location.search).get('from');if(q)try{sessionStorage.setItem('from',q)}catch(e){};let f=q;try{f=f||sessionStorage.getItem('from')}catch(e){};f=(f||'apps-site').replace(/[^a-z0-9-]/gi,'').slice(0,40);const PT=" + json.dumps(AN.get("pt","")) + ";document.querySelectorAll('.storebtn').forEach(b=>{if(PT)b.href=`https://apps.apple.com/kr/app/apple-store/id${b.dataset.id}?pt=${PT}&ct=${f}&mt=8`;b.addEventListener('click',()=>{try{window.gtag&&gtag('event','store_click',{app:b.dataset.slug,from:f})}catch(e){}})})})();"
+STORE_JS = "(()=>{const q=new URLSearchParams(location.search).get('from');if(q)try{sessionStorage.setItem('from',q)}catch(e){};let f=q;try{f=f||sessionStorage.getItem('from')}catch(e){};f=(f||'apps-site').replace(/[^a-z0-9-]/gi,'').slice(0,40);const PT=" + json.dumps(AN.get("pt","")) + ";document.querySelectorAll('.storebtn').forEach(b=>{if(PT)b.href=`https://apps.apple.com/${b.dataset.cc||'kr'}/app/apple-store/id${b.dataset.id}?pt=${PT}&ct=${f}&mt=8`;b.addEventListener('click',()=>{try{window.gtag&&gtag('event','store_click',{app:b.dataset.slug,from:f})}catch(e){}})})})();"
 VERIFY_META = (f'\n<meta name="google-site-verification" content="{e(VERIFY["google"])}">' if VERIFY.get("google") else "") + (f'\n<meta name="naver-site-verification" content="{e(VERIFY["naver"])}">' if VERIFY.get("naver") else "")
 if not OLD: VERIFY_META += '\n<meta name="google-adsense-account" content="ca-pub-8673949681156413">'  # 애드센스 사이트 소유 확인(광고 코드는 도구·글에만)
 if not OLD and VERIFY.get("naver_new"): VERIFY_META += f'\n<meta name="naver-site-verification" content="{e(VERIFY["naver_new"])}">'  # importants-app.com 네이버 소유 확인
@@ -116,7 +124,12 @@ FOOT_NEW = ('<footer class="foot"><div class="in"><div class="ft-links"><a href=
             '<details class="fam"><summary>패밀리 사이트</summary><ul><li><a href="https://importants-studio.com/">홈페이지</a></li><li><a href="https://importants-app.com/" aria-current="page">앱 소개</a></li><li><a href="/tools/">웹 도구</a></li><li><a href="/blog/">블로그</a></li><li><a href="https://importants-studio.com/blogs/">정보 아카이브</a></li></ul></details>'
             '</div></footer><style>footer.foot .in{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;font-size:14px}footer.foot .ft-links{display:flex;gap:18px;flex-wrap:wrap;opacity:.6}footer.foot .ft-line{opacity:.6;overflow-wrap:anywhere}footer.foot .fam{margin-top:8px}footer.foot .fam ul{left:0;right:auto}</style>')
 
-def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favicon.png", og="/og.png"):
+FOOT_JA = ('<footer class="foot"><div class="in"><div class="ft-links"><a href="https://importants-studio.com/contact/">' + e(MJ["_ui"]["LINK_CONTACT"]) + '</a><a href="https://importants-studio.com/privacy/">' + e(MJ["_ui"]["LINK_PRIVACY"]) + '</a></div>'
+           '<div class="ft-line">Importants Studio · contact@importants-studio.com</div><div class="ft-line">© ' + str(YEAR) + ' Importants Studio</div>'
+           '</div></footer><style>footer.foot .in{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;font-size:14px}footer.foot .ft-links{display:flex;gap:18px;flex-wrap:wrap;opacity:.6}footer.foot .ft-line{opacity:.6;overflow-wrap:anywhere}footer.foot .fam{margin-top:8px}footer.foot .fam ul{left:0;right:auto}</style>')
+LANG_CSS = "nav .lng{flex:none;margin-left:16px;padding:6px 11px;border:1px solid rgba(127,127,127,.32);border-radius:10px;font-size:13px;font-weight:600;opacity:.85;white-space:nowrap}"
+
+def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favicon.png", og="/og.png", lang="ko", alts=None):
     navlinks = "".join(f'<a href="/{a["slug"]}/">{e(a["ko_name"])}</a>' for a in apps)
     if not OLD:
         # 새 주소(2026-11-19): 홈은 도구·블로그 페이지와 같은 메뉴, 앱 상세는 앱 목록(지금 앱 표시).
@@ -126,40 +139,59 @@ def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favico
             navlinks = "".join(f'<a href="{h}" style="--i:{k}"{" aria-current=page" if h == "/" else ""}>{t}</a>' for k, (h, t) in enumerate(items))
             mob = "nav .links a:nth-child(n+4){display:none}"
         else:
-            navlinks = "".join(f'<a href="/{a["slug"]}/" style="--i:{k}"{" aria-current=page" if path == "/" + a["slug"] + "/" else ""}>{e(a["ko_name"])}</a>' for k, a in enumerate(apps))
+            navlinks = "".join(f'<a href="/{a["slug"]}/" style="--i:{k}"{" aria-current=page" if path == "/" + a["slug"] + "/" else ""}>{e(a["ko_name"])}</a>' for k, a in enumerate(apps)) if lang == "ko" else ""
             mob = "nav .brand{flex:none;white-space:nowrap}nav .links{flex:1;min-width:0;margin-left:18px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}nav .links::-webkit-scrollbar{display:none}nav .links a{white-space:nowrap}"
         navlinks += ('<style>@view-transition{navigation:auto}nav .links{view-transition-name:navlinks}'
                      '::view-transition-old(navlinks){animation:navOut .18s ease both}::view-transition-new(navlinks){animation:navIn .32s cubic-bezier(.2,.7,.2,1) both}'
                      'nav b{font-weight:700;font-size:17px}nav .links{opacity:1;gap:24px;font-size:15px}nav .links a{opacity:.7;animation:navIn .42s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*35ms)}nav .links a[aria-current=page]{opacity:1;font-weight:700}'
                      '@keyframes navIn{from{opacity:0;transform:translateY(-6px)}}@keyframes navOut{to{opacity:0;transform:translateY(4px)}}'
                      f'@media(max-width:640px){{nav b{{font-size:15px}}nav .links{{display:flex!important;gap:16px;font-size:14px}}{mob}}}</style>' + ('' if path == '/' else '<script>(()=>{const c=document.querySelector("nav .links [aria-current]");const l=c&&c.parentElement;if(l&&l.scrollWidth>l.clientWidth)l.scrollLeft+=c.getBoundingClientRect().left-l.getBoundingClientRect().left-l.clientWidth/2+c.offsetWidth/2})()</script>'))
-    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    alt_links = "".join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{p}">' for l, p in (alts or {}).items()) + (f'<link rel="alternate" hreflang="x-default" href="{BASE}{alts["ko"]}">' if alts else "")
+    other = next((l for l in (alts or {}) if l != lang), None)
+    lng = f'<a class="lng" href="{alts[other]}" hreflang="{other}" lang="{other}">{LANGS[other]}</a>' if other else ""
+    foot = FOOT_NEW if lang == "ko" else FOOT_JA
+    if alts:
+        sw = '<details class="fam"><summary>' + LANGS[lang] + '</summary><ul>' + "".join(f'<li><a href="{p}" hreflang="{l}" lang="{l}"{" aria-current=page" if l == lang else ""}>{LANGS[l]}</a></li>' for l, p in alts.items()) + '</ul></details>'
+        foot = foot.replace("</div></footer>", sw + "</div></footer>", 1)
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{BASE}{path}"><meta name="robots" content="{"noindex,follow" if OLD else "index,follow,max-image-preview:large"}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="icon" href="/favicon.png" sizes="192x192"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Importants Studio" href="{BASE}/rss.xml">{VERIFY_META}
-<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="Importants Studio"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}{path}">
+<meta property="og:type" content="website"><meta property="og:locale" content="{"ko_KR" if lang == "ko" else "ja_JP"}">{alt_links}<meta property="og:site_name" content="Importants Studio"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{BASE}{og}">{extra}
-{GA_HEAD}<style>{BASE_CSS}{css}</style></head><body>
-<nav class="{navcls}"><div class="in"><a class="brand" href="https://importants-studio.com/"><img src="/mark.png" alt="" width="24" height="24"><b>Importants Studio</b></a><div class="links">{navlinks}</div></div></nav>
+{GA_HEAD}<style>{BASE_CSS}{LANG_CSS if alts else ""}{css}</style></head><body>
+<nav class="{navcls}"><div class="in"><a class="brand" href="https://importants-studio.com/"><img src="/mark.png" alt="" width="24" height="24"><b>Importants Studio</b></a><div class="links">{navlinks}</div>{lng}</div></nav>
 {body}
-{FOOT_NEW if not OLD else FOOT_OLD}
+{foot if not OLD else FOOT_OLD}
 <script>document.addEventListener('DOMContentLoaded',()=>{{{REVEAL_JS}{js}}});{STORE_JS}</script></body></html>"""
 
-def app_meta(a):
+def app_meta(a, lang="ko"):
     cat = {"fairlypaid": "FinanceApplication", "lucky-bite": "EntertainmentApplication", "quiz-bite": "GameApplication", "officekit": "UtilitiesApplication", "maejeum": "LifestyleApplication", "reckoner": "SportsApplication", "floorlog": "UtilitiesApplication", "chaekkan": "BookApplication", "loary": "HealthApplication", "afterimage": "PhotographyApplication"}[a["slug"]]
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": a["seo"]["store_name"], "alternateName": a["ko_name"], "operatingSystem": "iOS", "applicationCategory": cat,
           "description": a["seo"]["description"], "keywords": ", ".join(a["seo"]["keywords"]), "image": f"{BASE}/{a['slug']}/icon.png", "screenshot": [f"{BASE}/{a['slug']}/{a['shots'][h]}" for h in a["hero"]],
           "url": f"{BASE}/{a['slug']}/", "installUrl": a["store"], "publisher": {"@type": "Organization", "name": "Importants Studio", "url": BASE},
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}
+    if lang != "ko":
+        J = MJ[a["slug"]]; sj = J["seo"]
+        ld.update({"name": f'{J["name"]} - ' + sj["title"].split(" - ", 1)[1].split("｜")[0], "alternateName": J["name"], "description": sj["description"], "keywords": ", ".join(sj["keywords"]),
+                   "url": f"{BASE}/ja/{a['slug']}/", "installUrl": f"https://apps.apple.com/jp/app/id{a['id']}", "inLanguage": "ja", "screenshot": [f"{BASE}/ja/{a['slug']}/{x}" for x in J.get("_hero_shots", [])]})
+        ld["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}
     # 별점(aggregateRating)은 넣지 않는다(2026-11-23, 판 카드 #100): 화면에 안 보이는 별점은 구글이 정책 위반으로 본다. 화면에 별점을 보여 줄 때 같이 다시 넣는다.
-    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Importants Studio", "item": f"{BASE}/"}, {"@type": "ListItem", "position": 2, "name": a["ko_name"], "item": f"{BASE}/{a['slug']}/"}]}
-    x = f'\n<meta name="keywords" content="{e(", ".join(a["seo"]["keywords"]))}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>'
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Importants Studio", "item": f"{BASE}/"}, {"@type": "ListItem", "position": 2, "name": a["ko_name"] if lang == "ko" else MJ[a["slug"]]["name"], "item": f"{BASE}{'' if lang == 'ko' else '/ja'}/{a['slug']}/"}]}
+    kws = a["seo"]["keywords"] if lang == "ko" else MJ[a["slug"]]["seo"]["keywords"]
+    x = f'\n<meta name="keywords" content="{e(", ".join(kws))}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>'
     if a["released"]: x += f'\n<meta name="apple-itunes-app" content="app-id={a["id"]}">'
     return x
-def write(a, css, body, js="", navcls=""):
-    sl = a["slug"]; bg, fg, ac = TONE[sl]
-    og_image(f"{OUT}/{sl}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], a["ko_name"], a["seo"]["store_name"].split(" - ")[-1].split(": ")[-1], os.path.join(a["raw_dir"], a["hero"][0] + ".png"))
-    kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in a["seo"]["keywords"])}</div>'
-    open(f"{OUT}/{sl}/index.html", "w").write(page(f"/{sl}/", a["seo"]["title"], a["seo"]["description"], css, body + kw, js, app_meta(a), navcls, icon=f"/{sl}/icon.png", og=f"/{sl}/og.png"))
+def write(a, css, body, js="", navcls="", lang="ko"):
+    sl = a["slug"]; bg, fg, ac = TONE[sl]; alts = ALTS.get(sl)
+    if lang == "ko":
+        og_image(f"{OUT}/{sl}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], a["ko_name"], a["seo"]["store_name"].split(" - ")[-1].split(": ")[-1], os.path.join(a["raw_dir"], a["hero"][0] + ".png"))
+        kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in a["seo"]["keywords"])}</div>'
+        open(f"{OUT}/{sl}/index.html", "w").write(page(f"/{sl}/", a["seo"]["title"], a["seo"]["description"], css, body + kw, js, app_meta(a), navcls, icon=f"/{sl}/icon.png", og=f"/{sl}/og.png", alts=alts))
+        return
+    J = MJ[sl]; sj = J["seo"]; d = f"{OUT}/{lang}/{sl}"
+    og_image(f"{d}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], J["name"], sj["title"].split(" - ", 1)[1].split("｜")[0], os.path.join(J["_raw"], a["hero"][0] + ".png"), font=FONT_JA)
+    kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in sj["keywords"])}</div>'
+    open(f"{d}/index.html", "w").write(page(f"/{lang}/{sl}/", sj["title"], sj["description"], css, body + kw, js, app_meta(a, lang), navcls, icon=f"/{sl}/icon.png", og=f"/{lang}/{sl}/og.png", lang=lang, alts=alts))
 
 TONE = {"fairlypaid": ("#ECF5CC", "#101114", "#3F5A0A"), "chaekkan": ("#0E1220", "#E9ECF5", "#F5B544"), "reckoner": ("#F1EEE7", "#141414", "#FF5B14"), "floorlog": ("#E3EDEB", "#1D2B2B", "#2C6A68"), "lucky-bite": ("#FFF1E6", "#2A1A10", "#FF7A3D"), "quiz-bite": ("#EAF0FF", "#1B2440", "#4F7CFF"), "officekit": ("#0F1424", "#FFFFFF", "#7EA0FF"), "maejeum": ("#EFECE5", "#2B2B2D", "#4A5C52"), "loary": ("#040B22", "#EEF0FF", "#B9B0FF"), "afterimage": ("#1C273A", "#EEF2F8", "#8CB4E6")}
 
@@ -524,10 +556,24 @@ body = f"""<header class="hero"><div class="in"><div class="r"><span class="chip
 write(a, css, body, MEASURE_JS + SCENE_JS + CAMERA_JS + HOUR_JS)
 
 # ───────────────────────── 책칸: 밤의 서재형 ─────────────────────────
-a = A["chaekkan"]; m = a["m"]; S = a["shots"]; sc = {x["screen"]: x for x in m["scenes"]}
-WT = save("raw/chaekkan/webtoon.jpg", f"{OUT}/chaekkan/webtoon.webp", 640)  # 견본 만화 '기억의 연금술사' 2~4쪽 세로 이어 붙임(가상 작품)
-SAMPLE = ["낯익은 목소리에 은하는 뒤돌아봤다. 학생회장인 현우였다.", "현우는 회랑 반대편에 서 있었다. 그의 손에는 책 한 권이 들려 있었다.", "“그냥, 생각 좀 하려고.”", "현우는 다가오며 창문 곁에 섰다. 두 사람 사이로 조용한 밤공기가 스며들었다.", "이 학교에서 가장 조용한 곳, 아무도 찾지 않는 별빛 회랑.", "이곳에서만큼은 고민도, 두려움도 모두 사라지는 것 같았다."]  # 가상 견본 작품 '별빛 회랑'(앱 스크린샷용)
-css = PRETENDARD + """@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
+# 2026-11-28(판 카드 #495): 한국어 /chaekkan/ 과 일본어 /ja/chaekkan/ 을 같은 틀로. 일본어는 앱 일본어 화면 캡처(raw/chaekkan/ja)·세션 번역(marketing_ja.json)
+SAMPLE_KO = ["낯익은 목소리에 은하는 뒤돌아봤다. 학생회장인 현우였다.", "현우는 회랑 반대편에 서 있었다. 그의 손에는 책 한 권이 들려 있었다.", "“그냥, 생각 좀 하려고.”", "현우는 다가오며 창문 곁에 섰다. 두 사람 사이로 조용한 밤공기가 스며들었다.", "이 학교에서 가장 조용한 곳, 아무도 찾지 않는 별빛 회랑.", "이곳에서만큼은 고민도, 두려움도 모두 사라지는 것 같았다."]  # 가상 견본 작품 '별빛 회랑'(앱 스크린샷용)
+SAMPLE_JA = ["聞き慣れた声に、星乃は振り返った。生徒会長の悠真だった。", "悠真は回廊の向こう側に立っていた。手には一冊の本を持っている。", "「ちょっと、考えごと」", "悠真は歩み寄り、窓辺に立った。ふたりのあいだに、静かな夜気がしみ込んでくる。", "この学校でいちばん静かな場所、誰も訪れない星明かりの回廊。", "ここにいるあいだだけは、悩みも怖さも、すべて消えてしまう気がした。"]  # 앱 일본어 견본(content/store/v2/sample_ja '星明かりの回廊 1巻')과 같은 문장
+CK_UI_KO = {"sample_book": "별빛 회랑 1권", "para": "문단", "font": "글자 크기", "font_glyph": "가", "FAQ": "자주 묻는 질문",
+            "alt": {"library": "책장", "reader": "텍스트 리더", "free": "고전 목록", "free_card": "한국 근대 문학 인기 목록에서 받기", "resume": "책장의 이어서 카드", "original": "중국어 원문", "translate": "한국어 번역과 원문", "webtoon": "세로 스크롤 만화", "mark": "형광펜 칠한 문단", "mark_card": "형광펜 모아 보기", "pdf": "PDF 리더", "toc": "PDF 목차", "wifi": "PC에서 책 넣기", "wifi_card": "PC 브라우저 주소와 숫자 4자리"}}
+def ck_page(lang):
+  global a, m, S, sc
+  a = A["chaekkan"]
+  if lang == "ko":
+    m = a["m"]; S = a["shots"]; D = f"{OUT}/chaekkan"; RAW = a["raw_dir"]; T = CK_UI_KO; SAMPLE = SAMPLE_KO; name = a["ko_name"]
+  else:
+    m = MJ["chaekkan"]; D = f"{OUT}/{lang}/chaekkan"; RAW = "raw/chaekkan/ja"; T = {**m["ui"], "FAQ": MJ["_ui"]["FAQ"]}; SAMPLE = SAMPLE_JA; name = m["name"]; m["_raw"] = RAW
+    os.makedirs(D, exist_ok=True); shutil.copy(f"{OUT}/chaekkan/icon.png", f"{D}/icon.png")
+    S = {k: save(os.path.join(RAW, k + ".png"), f"{D}/{k}.webp", 900) for k in ["s1_library", "s2_reader", "s3_translate", "s4_tts", "s5_webtoon", "s6_mark", "s7_pdf", "s9_free", "s10_wifi"]}
+    m["_hero_shots"] = [S["s1_library"], S["s2_reader"]]
+  sc = {x["screen"]: x for x in m["scenes"]}
+  WT = save("raw/chaekkan/webtoon.jpg", f"{D}/webtoon.webp", 640)  # 견본 만화 '기억의 연금술사' 2~4쪽 세로 이어 붙임(가상 작품, 글자 없는 그림이라 일본어판과 같음)
+  css = PRETENDARD + """@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
 body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;color:#E9ECF5}nav{background:rgba(14,18,32,.86);color:#E9ECF5}footer{color:#8A93AD}
 .chip{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1;background:#171C2E;padding:6px 16px 6px 6px;border-radius:16px;border:1px solid #232A42}.chip img{width:36px;height:36px;border-radius:10px}
 .btn.main{background:#F5B544;color:#0E1220}.btn.soon{background:#171C2E;color:#8A93AD}
@@ -558,47 +604,54 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
 .cardup.pulse{animation:cpl 6s ease-in-out infinite}@keyframes cpl{0%,100%{transform:translate(-50%,0) scale(1)}12%{transform:translate(-50%,0) scale(1.06)}24%{transform:translate(-50%,0) scale(1)}}
 .faq{padding:clamp(56px,7vw,90px) 0;border-top:1px solid #1B2135}.faq .in{max-width:820px}.faq h2{font-family:"Nanum Myeongjo",serif;font-size:clamp(24px,3vw,34px);font-weight:800;margin:0 0 22px}.faq details{border-bottom:1px solid #232A42;padding:18px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px}.faq p{margin:12px 0 0;color:#8A93AD;line-height:1.75}
 @media(max-width:900px){.hero .in,.page .in,.tts .in,.feat .in,.why .grid{grid-template-columns:minmax(0,1fr)}.feat.rev .tx{order:0}.stage{height:420px;gap:12px}.stage .phone{--w:min(42vw,170px)}.stage .phone:last-child{margin-top:50px}.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.paper{height:400px}}"""
-stars = "".join(f'<i class="star" style="left:{x}%;top:{y}%;animation-delay:-{d}s"></i>' for x, y, d in [(8,12,0),(22,30,1.2),(46,8,2.4),(64,22,.6),(84,10,3.1),(92,40,1.8),(30,70,2.7),(74,66,.3),(56,86,3.6),(12,54,1.1)])
-sents = "".join(f"<span>{e(t)}</span> " for t in SAMPLE)
-paras = "".join(f"<p>{e(t)}</p>" for t in SAMPLE)
-# 1.1: 스토어 스크린샷(app/Chaekkan/content/store/v2)과 같은 문장·같은 화면. 구간마다 움직임 하나(번역 전환·만화 스크롤·카드 올라옴)
-def ck_crop(name, box, dst, w=900):
-    im = Image.open(os.path.join(a["raw_dir"], name + ".png")).convert("RGB").crop(box); im = im.resize((w, int(im.height * w / im.width)))
-    im.save(f"{OUT}/chaekkan/{dst}.webp", "WEBP", quality=86); return f"{dst}.webp"
-CK_MARK = ck_crop("s6_mark_tab", (40, 1380, 1280, 1990), "card-mark"); CK_TOC = ck_crop("s7_pdf_toc", (40, 1385, 1280, 1985), "card-toc"); CK_FREE = ck_crop("s9_free", (8, 905, 1312, 1500), "card-free"); CK_WIFI = ck_crop("s10_wifi", (16, 496, 1304, 1190), "card-wifi")   # 1.5: 고전 받기·PC에서 넣기(스토어 스크린샷과 같은 조각)
-def ck_tx(x): return f"""<div class="tx r"><span class="k">{e(x['kicker'])}</span>{'<span class="pro">Pro</span>' if x.get('pro') else ''}<h3>{br(x['title'])}</h3>{'<p>' + e(x['body']) + '</p>' if x.get('body') else ''}</div>"""
-def ck_feat(k, vis, rev, cls=""): return f"""<section class="feat{' rev' if rev else ''} {cls}"><div class="in">{ck_tx(SCN[k])}<div class="vis r d1">{vis}</div></div></section>"""
-SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
-RES = sc["s1_library"]
-feats_a = ck_feat("s9_free", phone(S["s9_free"], "고전 목록") + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="한국 근대 문학 인기 목록에서 받기" loading="lazy">', False)   # 1.5
-feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{phone(S["s1_library"], "책장의 이어서 카드")}</div></div></section>"""
-feats_a += ck_feat("s3_translate", f"""<div class="phone tr"><img src="{S['s3_original']}" alt="중국어 원문" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="한국어 번역과 원문" loading="lazy"></div>""", False)
-feats = ck_feat("s5_webtoon", f"""<div class="phone"><div class="scr"><img src="{WT}" alt="세로 스크롤 만화" id="wti"></div></div>""", True, "wt")
-feats += ck_feat("s6_mark", phone(S["s6_mark"], "형광펜 칠한 문단") + f'<img class="cardup" style="top:56%" src="{CK_MARK}" alt="형광펜 모아 보기" loading="lazy">', False)
-feats += ck_feat("s7_pdf", phone(S["s7_pdf"], "PDF 리더") + f'<img class="cardup" style="top:50%" src="{CK_TOC}" alt="PDF 목차" loading="lazy">', True)
-feats += ck_feat("s10_wifi", phone(S["s10_wifi"], "PC에서 책 넣기") + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="PC 브라우저 주소와 숫자 4자리" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)
-faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in m["faq"])
-rd, ts = sc["s2_reader"], sc["s4_tts"]
-body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(a['ko_name'])}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a)}
+  stars = "".join(f'<i class="star" style="left:{x}%;top:{y}%;animation-delay:-{d}s"></i>' for x, y, d in [(8,12,0),(22,30,1.2),(46,8,2.4),(64,22,.6),(84,10,3.1),(92,40,1.8),(30,70,2.7),(74,66,.3),(56,86,3.6),(12,54,1.1)])
+  sents = ("" if lang == "ja" else " ").join(f"<span>{e(t)}</span>" for t in SAMPLE) + " "   # 일본어는 문장 사이를 띄우지 않음
+  paras = "".join(f"<p>{e(t)}</p>" for t in SAMPLE)
+  # 1.1: 스토어 스크린샷(app/Chaekkan/content/store/v2)과 같은 문장·같은 화면. 구간마다 움직임 하나(번역 전환·만화 스크롤·카드 올라옴)
+  def ck_crop(name, box, dst, w=900):
+      im = Image.open(os.path.join(RAW, name + ".png")).convert("RGB").crop(box); im = im.resize((w, int(im.height * w / im.width)))
+      im.save(f"{D}/{dst}.webp", "WEBP", quality=86); return f"{dst}.webp"
+  CK_MARK = ck_crop("s6_mark_tab", (40, 1380, 1280, 1990), "card-mark"); CK_TOC = ck_crop("s7_pdf_toc", (40, 1385, 1280, 1985), "card-toc"); CK_FREE = ck_crop("s9_free", (8, 905, 1312, 1500), "card-free"); CK_WIFI = ck_crop("s10_wifi", (16, 496, 1304, 1190), "card-wifi")   # 1.5: 고전 받기·PC에서 넣기(스토어 스크린샷과 같은 조각)
+  def ck_tx(x): return f"""<div class="tx r"><span class="k">{e(x['kicker'])}</span>{'<span class="pro">Pro</span>' if x.get('pro') else ''}<h3>{br(x['title'])}</h3>{'<p>' + e(x['body']) + '</p>' if x.get('body') else ''}</div>"""
+  def ck_feat(k, vis, rev, cls=""): return f"""<section class="feat{' rev' if rev else ''} {cls}"><div class="in">{ck_tx(SCN[k])}<div class="vis r d1">{vis}</div></div></section>"""
+  SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
+  RES = sc["s1_library"]
+  feats_a = ck_feat("s9_free", phone(S["s9_free"], T["alt"]["free"]) + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="{e(T["alt"]["free_card"])}" loading="lazy">', False)   # 1.5
+  feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{phone(S["s1_library"], T["alt"]["resume"])}</div></div></section>"""
+  # 일본어는 원문만 있는 일본어 화면 캡처가 없어 번역 화면 한 장(한국어 원문 화면은 아래 메뉴가 한국어라 쓰지 않음)
+  feats_a += ck_feat("s3_translate", (f"""<div class="phone tr"><img src="{S['s3_original']}" alt="{e(T['alt']['original'])}" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="{e(T['alt']['translate'])}" loading="lazy"></div>""" if lang == "ko" else phone(S["s3_translate"], T["alt"]["translate"])), False)
+  feats = ck_feat("s5_webtoon", f"""<div class="phone"><div class="scr"><img src="{WT}" alt="{e(T['alt']['webtoon'])}" id="wti"></div></div>""", True, "wt")
+  feats += ck_feat("s6_mark", phone(S["s6_mark"], T["alt"]["mark"]) + f'<img class="cardup" style="top:56%" src="{CK_MARK}" alt="{e(T["alt"]["mark_card"])}" loading="lazy">', False)
+  feats += ck_feat("s7_pdf", phone(S["s7_pdf"], T["alt"]["pdf"]) + f'<img class="cardup" style="top:50%" src="{CK_TOC}" alt="{e(T["alt"]["toc"])}" loading="lazy">', True)
+  feats += ck_feat("s10_wifi", phone(S["s10_wifi"], T["alt"]["wifi"]) + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="{e(T["alt"]["wifi_card"])}" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)
+  faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in m["faq"])
+  rd, ts = sc["s2_reader"], sc["s4_tts"]
+  body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(name)}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a, lang=lang)}
 <div class="hstats">{''.join(f'<div><b>{e(n)}</b><span>{e(l)}</span></div>' for n,l in m['stats'])}</div></div>
-<div class="stage r d1"><i class="glow"></i>{phone(S['s1_library'], '책장')}{phone(S['s2_reader'], '텍스트 리더')}</div></div></header>
+<div class="stage r d1"><i class="glow"></i>{phone(S['s1_library'], T['alt']['library'])}{phone(S['s2_reader'], T['alt']['reader'])}</div></div></header>
 <section class="page"><div class="in"><div class="r"><span class="k">{e(rd['kicker'])}</span><h2>{br(rd['title'])}</h2><p class="d">{e(rd['body'])}</p>
-<div class="ctl">가<input type="range" id="fs" min="15" max="24" value="18" aria-label="글자 크기"><b id="fv">18</b>가</div></div>
-<div class="paper r d1" id="pp"><div class="txt" id="tx">{paras}</div><div class="ft"><span>별빛 회랑 1권</span><span id="pg">34%</span></div></div></div></section>
+<div class="ctl">{T['font_glyph']}<input type="range" id="fs" min="15" max="24" value="18" aria-label="{e(T['font'])}"><b id="fv">18</b>{T['font_glyph']}</div></div>
+<div class="paper r d1" id="pp"><div class="txt" id="tx">{paras}</div><div class="ft"><span>{e(T['sample_book'])}</span><span id="pg">34%</span></div></div></div></section>
 {feats_a}
 <section class="tts"><div class="in"><div class="read r" id="rd">{sents}<div class="bar"><span class="pl"><i></i><i></i></span><span class="wv">{'<i></i>' * 14}</span></div></div>
 <div class="r d1"><span class="k">{e(ts['kicker'])}</span><h2>{br(ts['title'])}</h2><p class="d">{e(ts['body'])}</p></div></div></section>
 {feats}
 <section class="why"><div class="in grid">{''.join(f'<div class="r d{i % 4}"><h4>{e(w["title"])}</h4><p>{e(w["body"])}</p></div>' for i,w in enumerate(m['why']))}</div></section>
-<section class="faq"><div class="in"><h2>자주 묻는 질문</h2>{faq}</div></section>
-<section class="end r"><img src="icon.png" alt=""><h2>{e(m['cta'])}</h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>"""
-js = """const fs=document.getElementById('fs'),tx=document.getElementById('tx'),pp=document.getElementById('pp'),fv=document.getElementById('fv');
-const ps=[...tx.children];const fit=()=>{ps.forEach(x=>x.style.display='');const H=tx.clientHeight;let n=0;ps.forEach(x=>{if(x.offsetTop+x.offsetHeight>H)x.style.display='none';else n++});document.getElementById('pg').textContent=n+' / '+ps.length+' 문단';};const setF=v=>{tx.style.fontSize=v+'px';fv.textContent=v;fit();pp.classList.remove('flip');void pp.offsetWidth;pp.classList.add('flip')};addEventListener('resize',fit);fs.oninput=()=>setF(fs.value);setF(18);
+<section class="faq"><div class="in"><h2>{e(T['FAQ'])}</h2>{faq}</div></section>
+<section class="end r"><img src="icon.png" alt=""><h2>{e(m['cta'])}</h2>{store_btn(a, lang=lang)}<small><a href="{e(a['privacy'])}">{e(UI[lang]['LINK_PRIVACY'])}</a></small></section>"""
+  js = "const PARA=" + json.dumps(T["para"], ensure_ascii=False) + ";" + """const fs=document.getElementById('fs'),tx=document.getElementById('tx'),pp=document.getElementById('pp'),fv=document.getElementById('fv');
+const ps=[...tx.children];const fit=()=>{ps.forEach(x=>x.style.display='');const H=tx.clientHeight;let n=0;ps.forEach(x=>{if(x.offsetTop+x.offsetHeight>H)x.style.display='none';else n++});document.getElementById('pg').textContent=n+' / '+ps.length+' '+PARA;};const setF=v=>{tx.style.fontSize=v+'px';fv.textContent=v;fit();pp.classList.remove('flip');void pp.offsetWidth;pp.classList.add('flip')};addEventListener('resize',fit);fs.oninput=()=>setF(fs.value);setF(18);
 const sp=[...document.querySelectorAll('#rd span')];let si=0;const rd=document.getElementById('rd');
 const tick=()=>{const r=rd.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){sp.forEach(x=>x.classList.remove('on'));sp[si].classList.add('on');si=(si+1)%sp.length}};
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(tick,2200);tick();
 const wt=document.getElementById('wti'),ws=wt.closest('.wt');const wf=()=>{const r=ws.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));const sc=wt.parentElement;wt.style.transform='translateY('+(-(wt.offsetHeight-sc.clientHeight)*p)+'px)'};addEventListener('scroll',wf,{passive:true});addEventListener('resize',wf);wt.complete?wf():wt.onload=wf;"""
-write(a, css, body, js)
+  if lang != "ko":   # 일본어 글꼴(나눔명조·Pretendard 에 가나가 없음)
+    css = css.replace("@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');", "@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap');")
+    css += "body{word-break:normal;line-break:strict;overflow-wrap:anywhere}h1,h2,h3,h4,.k,.hstats b{word-break:auto-phrase}.hero h1{font-size:clamp(32px,3.5vw,50px)}.hstats b{font-size:clamp(15px,1.25vw,18px)}"   # 일본어 글자가 넓어 한국어 크기로는 제목이 4줄로 꺾임   # 일본어는 띄어쓰기가 없어 keep-all 이면 한 줄로 넘침. 제목은 구절 단위(크롬), 사파리는 글자 단위
+    css = css.replace('"Nanum Myeongjo",serif', '"Noto Serif JP",serif').replace('font-family:"Pretendard Variable",Pretendard,sans-serif', 'font-family:"Noto Sans JP","Pretendard Variable",sans-serif').replace('font-family:"Pretendard Variable",sans-serif', 'font-family:"Noto Sans JP",sans-serif')
+  write(a, css, body, js, lang=lang)
+ck_page("ko")
+if not OLD: ck_page("ja")
 
 # ───────────────────────── 일한만큼 받자: 장부형 ─────────────────────────
 a = A["fairlypaid"]; m = a["m"]; S = a["shots"]; sc = {x["screen"]: x for x in m["scenes"]}
