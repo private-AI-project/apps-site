@@ -1,0 +1,186 @@
+{
+  "_설명": "영어 소개 페이지(/en/<앱>/) 문구. 세션이 직접 번역(외부 모델 아님), 사장님 확인 뒤 커밋. 한국어 marketing.json 과 같은 칸. 앱 영어 화면 낱말을 따른다(책칸: Read Aloud, Highlight, Shelf, Night mode, Get, Import from backup).",
+  "_ui": {
+    "BTN_STORE": "Download on the App Store",
+    "SOON": "Coming soon",
+    "LINK_PRIVACY": "Privacy Policy",
+    "LINK_CONTACT": "Contact",
+    "FAQ": "FAQ",
+    "LANG": "English"
+  },
+  "chaekkan": {
+    "name": "Chaekkan",
+    "seo": {
+      "title": "Chaekkan - TXT Novel & Comic Reader | EPUB, PDF, Read Aloud",
+      "og_sub": "TXT Novel & Comic Reader",
+      "description": "Read TXT novels, EPUB, comics and PDFs in one library. Clean text with no garbled characters, read aloud, translation, and free classics to download on iPhone.",
+      "keywords": [
+        "TXT reader",
+        "EPUB reader",
+        "novel reader",
+        "web novel reader",
+        "light novel reader",
+        "comic reader",
+        "CBZ reader",
+        "PDF reader",
+        "read aloud",
+        "offline reader"
+      ]
+    },
+    "hero_title": "Uninterrupted reading, / right where you left off",
+    "hero_sub": "TXT, EPUB, comics and PDFs. Your own library, made for comfortable reading.",
+    "stats": [
+      [
+        "No garbled text",
+        "Large files open in 1 second"
+      ],
+      [
+        "Remembers your place",
+        "Read aloud & translation"
+      ],
+      [
+        "Free classics",
+        "Comic series & shelves"
+      ]
+    ],
+    "scenes": [
+      {
+        "screen": "s2_reader",
+        "kicker": "No garbled or cut-off text",
+        "title": "A reading screen / that suits your eyes",
+        "body": "Set the font, size, line spacing and night mode just the way you like. Blank lines are collapsed, and even huge text files open in under a second."
+      },
+      {
+        "screen": "s9_free",
+        "kicker": "Looking for something to read",
+        "title": "Pick a classic, / add it to your library",
+        "body": "Choose from English classics, Japan's Aozora Bunko and modern Korean literature. Read aloud, translation and highlights all work on the books you download."
+      },
+      {
+        "screen": "s1_library",
+        "kicker": "Even after you close the app",
+        "title": "Right where / you left off",
+        "body": "No bookmark needed. Chaekkan remembers your place."
+      },
+      {
+        "screen": "s3_translate",
+        "kicker": "Stuck on a novel in another language",
+        "title": "Translate to English / with one tap",
+        "body": "Translate novels in other languages into English instantly, and read the translation alongside the original.",
+        "pro": true
+      },
+      {
+        "screen": "s4_tts",
+        "kicker": "When your eyes need a rest",
+        "title": "Turn off the screen / and listen",
+        "body": "Close your eyes and listen as your novel is read aloud. It's a nice way to drift off to sleep."
+      },
+      {
+        "screen": "s5_webtoon",
+        "kicker": "Smooth vertical scrolling, like a webtoon",
+        "title": "The next chapter / starts right below",
+        "body": "Supports 7Z, ZIP and other comic archives. When a chapter ends, the next one continues right below, with no trip back to the list."
+      },
+      {
+        "screen": "s6_mark",
+        "kicker": "Lines worth keeping",
+        "title": "Press and hold to highlight / and add a note",
+        "body": "Highlight the passages that stay with you and add your own notes."
+      },
+      {
+        "screen": "s7_pdf",
+        "kicker": "Finding your way in long PDFs",
+        "title": "Jump right there with / table of contents and search",
+        "body": "Supports two-page spreads, night mode and password-protected PDFs."
+      },
+      {
+        "screen": "s10_wifi",
+        "kicker": "Books saved on your computer",
+        "title": "Send books from your / computer to your phone",
+        "body": "Open the address shown on screen in your computer's browser and enter the 4-digit code. Drag and drop files to add them to your library."
+      }
+    ],
+    "why": [
+      {
+        "title": "Turn pages with volume buttons",
+        "body": "Enable this in Settings to flip pages with the volume buttons."
+      },
+      {
+        "title": "Works with the Files app",
+        "body": "Put books in the Chaekkan folder in the Files app and they show up in the app right away."
+      },
+      {
+        "title": "App lock",
+        "body": "Turn on the lock in Settings to protect the app with Face ID, Touch ID or your passcode."
+      },
+      {
+        "title": "Clean up line breaks",
+        "body": "Sentences broken mid-line are joined back into paragraphs for easier reading."
+      },
+      {
+        "title": "Back up and restore your library",
+        "body": "Save your library as a single ZIP file from the share menu and restore it on a new device."
+      },
+      {
+        "title": "Organize with shelves",
+        "body": "Create and rename shelves, and move or delete several books at once."
+      },
+      {
+        "title": "Reading time",
+        "body": "See how long you read today, this week and in total on a calendar."
+      },
+      {
+        "title": "Vertical text & ruby",
+        "body": "Supports vertical text and ruby annotations, so Japanese and Chinese books read comfortably too."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can I download classics right in the app?",
+        "a": "Yes. Tap the + button in your library to choose from English classics, Aozora Bunko and modern Korean literature. Tap Get and the book goes straight to your library, with read aloud, translation and highlights ready to use."
+      },
+      {
+        "q": "How do I move my library to a new phone?",
+        "a": "In Settings, back up your library as a ZIP file and save it anywhere from the share menu. On your new device, choose that file with \"Import from backup\" in Settings, and your books and reading history come back together."
+      },
+      {
+        "q": "How do I open EPUB files on iPhone?",
+        "a": "Just add them to Chaekkan. They open as easy-to-read text with a table of contents, and font settings and read aloud work the same way."
+      },
+      {
+        "q": "Can I read comics in 7Z or ZIP archives?",
+        "a": "Yes. Add the file to your library and tap it. There's no need to unzip anything yourself. It's extracted once the first time you open it, so it opens instantly after that."
+      },
+      {
+        "q": "How do I translate a novel in another language?",
+        "a": "Tap the translate button at the top of the reader to switch to English. You can read the translation alongside the original."
+      },
+      {
+        "q": "How do I open a password-protected PDF?",
+        "a": "When you open the file, a password field appears. Enter the correct password to open it."
+      }
+    ],
+    "cta": "Start building your own library today",
+    "ui": {
+      "sample_book": "Starlight Corridor Vol. 1",
+      "para": "paragraphs",
+      "font": "Font size",
+      "font_glyph": "A",
+      "alt": {
+        "library": "Library",
+        "reader": "Text reader",
+        "free": "List of classics",
+        "free_card": "Get popular English classics",
+        "resume": "Continue reading card",
+        "translate": "Translation and original",
+        "webtoon": "Vertical scrolling comic",
+        "mark": "Highlighted paragraph",
+        "mark_card": "List of highlights",
+        "pdf": "PDF reader",
+        "toc": "PDF contents",
+        "wifi": "Add books from a computer",
+        "wifi_card": "Browser address and 4-digit code for the computer"
+      }
+    }
+  }
+}
