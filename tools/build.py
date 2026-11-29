@@ -134,7 +134,7 @@ FOOT_NEW = ('<footer class="foot"><div class="in"><div class="ft-links"><a href=
 def foot_for(lang): return ('<footer class="foot"><div class="in"><div class="ft-links"><a href="https://importants-studio.com/contact/">' + e(UI[lang]["LINK_CONTACT"]) + '</a><a href="https://importants-studio.com/privacy/">' + e(UI[lang]["LINK_PRIVACY"]) + '</a></div>'
            '<div class="ft-line">Importants Studio · contact@importants-studio.com</div><div class="ft-line">© ' + str(YEAR) + ' Importants Studio</div>'
            '</div></footer><style>footer.foot .in{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;font-size:14px}footer.foot .ft-links{display:flex;gap:18px;flex-wrap:wrap;opacity:.6}footer.foot .ft-line{opacity:.6;overflow-wrap:anywhere}footer.foot .fam{margin-top:8px}footer.foot .fam ul{left:0;right:auto}</style>')
-LANG_CSS = "nav .fam{flex:none;margin-left:16px;align-self:center}nav .fam summary{padding:6px 11px;border-radius:10px;font-size:13px;font-weight:600;gap:8px;white-space:nowrap}nav .fam ul{top:calc(100% + 8px);bottom:auto;left:auto;right:0;min-width:150px}"
+LANG_CSS = "nav .fam{flex:none;margin-left:16px;align-self:center}nav .fam summary{padding:6px 11px;border-radius:10px;font-size:13px;font-weight:600;gap:8px;white-space:nowrap}nav .fam ul{top:calc(100% + 8px);bottom:auto;left:auto;right:0;min-width:150px}@media(max-width:640px){nav .fam{display:none}}"
 
 def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favicon.png", og="/og.png", lang="ko", alts=None, cta=""):
     navlinks = "".join(f'<a href="/{a["slug"]}/">{e(a["ko_name"])}</a>' for a in apps)
