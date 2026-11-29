@@ -2,6 +2,7 @@
   "_설명": "영어 소개 페이지(/en/<앱>/) 문구. 세션이 직접 번역(외부 모델 아님), 사장님 확인 뒤 커밋. 한국어 marketing.json 과 같은 칸. 앱 영어 화면 낱말을 따른다(책칸: Read Aloud, Highlight, Shelf, Night mode, Get, Import from backup).",
   "_ui": {
     "BTN_STORE": "Download on the App Store",
+    "NAV_GET": "Get",
     "SOON": "Coming soon",
     "LINK_PRIVACY": "Privacy Policy",
     "LINK_CONTACT": "Contact",
