@@ -400,7 +400,7 @@ css += """.draws{padding:clamp(80px,10vw,130px) 0}.draws h2{font-size:clamp(32px
 .pro{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:#141414;border-radius:8px;padding:3px 9px;margin-bottom:14px}
 @media(max-width:900px){.drow{grid-template-columns:1fr}.drow.rev .tx{order:0}.drow .tx,.drow.rev .tx{justify-self:start}.drow .vis{height:440px}.drow .phone{--w:240px}}"""
 def hl_br(t, hl): return br(t).replace(e(hl), f"<em>{e(hl)}</em>", 1) if hl else br(t)
-draws = "".join(f'''<div class="drow{" rev" if i % 2 else ""}"><div class="tx r"><span class="pro">Pro</span><p class="k">{e(x["small"])}</p><h3>{hl_br(x["big"], x["hl"])}</h3></div><div class="vis r d1">{phone(S[x["screen"]], x["big"].replace(" / ", " "))}</div></div>''' for i, x in enumerate(m["draws"]))
+draws = "".join(f'''<div class="drow{" rev" if i % 2 else ""}"><div class="tx r"><p class="k">{e(x["small"])}</p><h3>{hl_br(x["big"], x["hl"])}</h3></div><div class="vis r d1">{phone(S[x["screen"]], x["big"].replace(" / ", " "))}</div></div>''' for i, x in enumerate(m["draws"]))
 modes = f"""<div class="mgrid"><div class="mode tall r"><div class="vis">{phone(S['live'], C['RK_M1'])}</div><h3>{e(C['RK_M1'])}</h3><p>{e(C['RK_M1_B'])}</p></div>
 <div class="mstack"><div class="mode wide r d1"><div class="vis">{land(S['farview'], C['RK_M2'])}</div><div class="t"><h3>{e(C['RK_M2'])}</h3><p>{e(C['RK_M2_B'])}</p></div></div>
 <div class="mode wide r d2"><div class="vis">{land(S['facing'], C['RK_M3'])}</div><div class="t"><h3>{e(C['RK_M3'])}</h3><p>{e(C['RK_M3_B'])}</p></div></div></div></div>"""
@@ -551,7 +551,7 @@ HOUR_JS = """document.querySelectorAll('.hr').forEach(h=>{const c=h.querySelecto
 SCENE_JS = """const cobs=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('on',e.isIntersecting);const c=e.target.querySelector('.cnt b');if(c&&e.isIntersecting&&!c.dataset.run){c.dataset.run=1;const to=+c.dataset.to;if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.textContent=to+'건';return}let n=0;const id=setInterval(()=>{n++;c.textContent=n+'건';if(n>=to)clearInterval(id)},45)}}),{threshold:.35});document.querySelectorAll('.vis').forEach(v=>cobs.observe(v));"""
 HL = {"camera": "영상으로", "sound": "잘라", "hour": "1시간씩", "measure": "데시벨(dB)", "steps": "체크리스트", "doc": "간단하게 입력해", "auto": "자동", "calendar": "날짜별로", "pattern": "자세하게 분석"}   # 스토어 1.4.0 스크린샷 강조와 같게
 def hl(t, w): return br(t).replace(e(w), f"<em>{e(w)}</em>", 1) if w else br(t)
-rows = "".join(f'<div class="row r{" rev" if i % 2 else ""}"><div class="tx">{"<span class=pro>Pro</span>" if sc.get("pro") else ""}<p class="k">{e(sc["kicker"])}</p><h3>{hl(sc["title"], HL.get(sc["screen"]))}</h3></div><div class="vis">{phone_live(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "measure" else phone_cam(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "camera" else phone(S[sc["screen"]], sc["kicker"])}{OVER.get(sc["screen"], "")}</div></div>' for i, sc in enumerate(m["scenes"]))
+rows = "".join(f'<div class="row r{" rev" if i % 2 else ""}"><div class="tx"><p class="k">{e(sc["kicker"])}</p><h3>{hl(sc["title"], HL.get(sc["screen"]))}</h3></div><div class="vis">{phone_live(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "measure" else phone_cam(S[sc["screen"]], sc["kicker"]) if sc["screen"] == "camera" else phone(S[sc["screen"]], sc["kicker"])}{OVER.get(sc["screen"], "")}</div></div>' for i, sc in enumerate(m["scenes"]))
 body = f"""<header class="hero"><div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(a['ko_name'])}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a)}
 <div class="hstats">{''.join(f'<div><b>{e(n)}</b><span>{e(l)}</span></div>' for n,l in m['stats'])}</div></div>
 <div class="stage r d1"><i class="ring"></i><i class="ring b"></i><i class="ring c"></i><span class="fx log" style="left:0;top:16%;--d:.6s"><i class="dt"></i>오전 2:20 · 약 60dB</span><span class="fx log" style="right:0;top:34%;--d:1.4s"><i class="dt"></i>오전 1:05 · 약 54dB</span><span class="fx log" style="left:2%;top:62%;--d:2.2s"><i class="dt"></i>오전 12:30 · 발걸음/쿵쿵</span>{phone(S['record'], '소음 기록')}</div></div></header>
@@ -620,7 +620,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
       im = Image.open(os.path.join(RAW, name + ".png")).convert("RGB").crop(box); im = im.resize((w, int(im.height * w / im.width)))
       im.save(f"{D}/{dst}.webp", "WEBP", quality=86); return f"{dst}.webp"
   CK_MARK = ck_crop("s6_mark_tab", (40, 1380, 1280, 1990), "card-mark"); CK_TOC = ck_crop("s7_pdf_toc", (40, 1385, 1280, 1985), "card-toc"); CK_FREE = ck_crop("s9_free", (8, 905, 1312, 1500), "card-free"); CK_WIFI = ck_crop("s10_wifi", (16, 496, 1304, 1190), "card-wifi")   # 1.5: 고전 받기·PC에서 넣기(스토어 스크린샷과 같은 조각)
-  def ck_tx(x): return f"""<div class="tx r"><span class="k">{e(x['kicker'])}</span>{'<span class="pro">Pro</span>' if x.get('pro') else ''}<h3>{br(x['title'])}</h3>{'<p>' + e(x['body']) + '</p>' if x.get('body') else ''}</div>"""
+  def ck_tx(x): return f"""<div class="tx r"><span class="k">{e(x['kicker'])}</span><h3>{br(x['title'])}</h3>{'<p>' + e(x['body']) + '</p>' if x.get('body') else ''}</div>"""
   def ck_feat(k, vis, rev, cls=""): return f"""<section class="feat{' rev' if rev else ''} {cls}"><div class="in">{ck_tx(SCN[k])}<div class="vis r d1">{vis}</div></div></section>"""
   SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
   RES = sc["s1_library"]
@@ -817,7 +817,7 @@ em{font-style:normal;color:#5848C8}.dark em{color:#B9B0FF}
 @media(prefers-reduced-motion:reduce){.hero video{display:none}}"""
 def lo_feat(i, k):
     x = sc[k]; rev = " rev" if i % 2 else ""
-    return f"""<section class="feat{rev}"><div class="in"><div class="tx r">{'<span class="pro">Pro</span>' if x.get('pro') else ''}<span class="k">{e(x['kicker'])}</span><h3>{lo_hl(x['title'], x.get('hl'))}</h3></div><div class="vis r d1">{phone(S[k], x['kicker'])}{LO_FX[k]}</div></div></section>"""
+    return f"""<section class="feat{rev}"><div class="in"><div class="tx r"><span class="k">{e(x['kicker'])}</span><h3>{lo_hl(x['title'], x.get('hl'))}</h3></div><div class="vis r d1">{phone(S[k], x['kicker'])}{LO_FX[k]}</div></div></section>"""
 import random; random.seed(7)
 stars = "".join(f'<i class="st" style="left:{random.uniform(2,98):.1f}%;top:{random.uniform(4,96):.1f}%;animation-delay:{random.uniform(0,3):.2f}s"></i>' for _ in range(40))
 t1, t2 = (y.strip() for y in m["hero_title"].split("/"))
@@ -903,7 +903,7 @@ h1,h2,h3{font-family:"Nanum Myeongjo",serif}em{font-style:normal;color:#3D6FAE}.
 @media(prefers-reduced-motion:reduce){.tx.r,.end.r h2,.hero .h1l,.feat .vis,.fx{filter:none!important;opacity:1!important;transform:none!important}}"""
 def ai_feat(i, k):
     x = sc[k]; rev = " rev" if i % 2 else ""
-    return f"""<section class="feat{rev}"><div class="in"><div class="tx r">{'<span class="pro">Pro</span>' if x.get('pro') else ''}<span class="k">{e(x['kicker'])}</span><h3>{ai_hl(x['title'], x.get('hl'))}</h3></div><div class="vis">{phone(S[k], x['kicker'])}{AI_FX[k]}</div></div></section>"""
+    return f"""<section class="feat{rev}"><div class="in"><div class="tx r"><span class="k">{e(x['kicker'])}</span><h3>{ai_hl(x['title'], x.get('hl'))}</h3></div><div class="vis">{phone(S[k], x['kicker'])}{AI_FX[k]}</div></div></section>"""
 t1, t2 = (y.strip() for y in m["hero_title"].split("/"))
 pols = "".join(f'<figure class="pol {c}" style="--r:{r}deg;--d:{-i*1.4:.1f}s"><img src="p{n}.webp" alt="" loading="lazy"><span class="{'t' if not lab[0].isdigit() else ''}">{e(lab)}</span></figure>' for i, (n, lab, r, c) in enumerate(AI_POL))
 body = f"""<header class="hero"><div class="tx r"><span class="chip"><img src="icon.png" alt="">{e(a['ko_name'])}</span><span class="k">{e(m['hero_kicker'])}</span><h1><span class="h1l">{e(t1)}</span><br><span class="h1l">{ai_hl(t2, m['hero_hl'])}</span></h1><p>{e(m['hero_sub'])}</p>{store_btn(a)}</div>
