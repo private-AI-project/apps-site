@@ -66,15 +66,15 @@
   ]
  },
  {
-  "slug": "quiz-bite",
+  "slug": "brain-sixpack",
   "id": "6822607845",
   "released": true,
   "privacy": "https://importants-studio.com/privacy/quizbite/",
-  "color": "#4F7CFF",
-  "raw_dir": "raw/quiz-bite",
-  "ko_name": "퀴즈 한입",
+  "color": "#0436C9",
+  "raw_dir": "raw/brain-sixpack",
+  "ko_name": "브레인 식스팩",
   "hero": [
-   "home"
+   "sheet"
   ]
  },
  {
