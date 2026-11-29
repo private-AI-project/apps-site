@@ -194,7 +194,7 @@ PROMO_JS = "const pv=document.querySelector('.promo video');if(pv){if(matchMedia
 def write(a, css, body, js="", navcls="", lang="ko"):
     sl = a["slug"]; bg, fg, ac = TONE[sl]; alts = ALTS.get(sl)
     # 2026-11-29 판 #524(대표님: 다하고 pro도 빼줘) — 위쪽 메뉴에 늘 보이는 받기 버튼(레퍼런스 8곳 중 5곳). 글자·바탕은 그 페이지 글자색·바탕색을 뒤집어 어느 바탕에서도 보이게
-    cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}" href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang]["NAV_GET"])}</a>') if a["released"] else ""
+    cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}" href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang].get("NAV_GET") or UI[lang]["BTN_STORE"])}</a>') if a["released"] else ""
     css += NAVGET_CSS
     # 같은 카드 — 스토어 검색 영상 한 편을 첫 화면 바로 아래에(레퍼런스 8곳 중 6곳). 영상 글자가 한국어라 한국어 페이지만. raw/<앱>/promo.mp4 가 있는 앱만
     if lang == "ko" and os.path.exists(f"raw/{sl}/promo.mp4") and "</header>" in body:
