@@ -187,7 +187,7 @@ def app_meta(a, lang="ko"):
     if a["released"]: x += f'\n<meta name="apple-itunes-app" content="app-id={a["id"]}">'
     return x
 NAVGET_CSS = ("nav .navget{display:inline-block;flex:none;margin-left:16px;padding:7px 15px;border-radius:99px;background:var(--nb);color:var(--nf);font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:none;transition:opacity .2s}nav .navget:hover{opacity:.85}"
-              "@media(max-width:640px){nav .navget{margin-left:10px;padding:6px 12px;font-size:13px}nav .brand b{display:none}nav .links{margin-left:14px!important}}"  # 휴대폰은 회사 이름 글자를 빼고 표시만 — 받기 버튼이 들어가도 앱 목록이 보이게
+              "@media(max-width:640px){nav .navget{display:none;margin-left:auto;padding:6px 12px;font-size:13px}nav.got .navget{display:inline-block}nav.got .links{display:none!important}}"  # 휴대폰: 앱 목록 탭과 받기 버튼을 같이 두면 탭이 가려진다(대표님 11-29) → 첫 화면 스토어 버튼이 보이는 동안은 탭만, 그 버튼을 지나 내리면 탭 대신 받기
               ".promo{padding:clamp(8px,2vw,24px) 0 clamp(40px,6vw,80px)}.promo video{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:3/2;margin:0 auto;border-radius:clamp(16px,2vw,28px);background:#0001;object-fit:cover}")
 # 보일 때만 재생, 줄인 움직임 설정이면 재생하지 않고 첫 장면만(재생 버튼 보이게)
 PROMO_JS = "const pv=document.querySelector('.promo video');if(pv){if(matchMedia('(prefers-reduced-motion: reduce)').matches){pv.controls=true}else{new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){pv.play().catch(()=>{pv.controls=true})}else pv.pause()}),{threshold:.35}).observe(pv)}}"
@@ -196,6 +196,7 @@ def write(a, css, body, js="", navcls="", lang="ko"):
     # 2026-11-29 판 #524(대표님: 다하고 pro도 빼줘) — 위쪽 메뉴에 늘 보이는 받기 버튼(레퍼런스 8곳 중 5곳). 글자·바탕은 그 페이지 글자색·바탕색을 뒤집어 어느 바탕에서도 보이게
     cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}" href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang].get("NAV_GET") or UI[lang]["BTN_STORE"])}</a>') if a["released"] else ""
     css += NAVGET_CSS
+    if cta: js = "{const hb=document.querySelector('.storebtn:not(.navget)'),nb=document.querySelector('nav');if(hb&&nb)new IntersectionObserver(([x])=>nb.classList.toggle('got',!x.isIntersecting&&x.boundingClientRect.top<0)).observe(hb)}" + js   # 맨 앞에: 페이지마다 붙는 다른 스크립트가 멈춰도 돌게
     # 같은 카드 — 스토어 검색 영상 한 편을 첫 화면 바로 아래에(레퍼런스 8곳 중 6곳). 영상 글자가 한국어라 한국어 페이지만. raw/<앱>/promo.mp4 가 있는 앱만
     if lang == "ko" and os.path.exists(f"raw/{sl}/promo.mp4") and "</header>" in body:
         for f in ("promo.mp4", "promo.jpg"): shutil.copy(f"raw/{sl}/{f}", f"{OUT}/{sl}/{f}")
