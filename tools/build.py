@@ -187,12 +187,20 @@ def app_meta(a, lang="ko"):
     if a["released"]: x += f'\n<meta name="apple-itunes-app" content="app-id={a["id"]}">'
     return x
 NAVGET_CSS = ("nav .navget{display:inline-block;flex:none;margin-left:16px;padding:7px 15px;border-radius:99px;background:var(--nb);color:var(--nf);font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:none;transition:opacity .2s}nav .navget:hover{opacity:.85}"
-              "@media(max-width:640px){nav .navget{margin-left:10px;padding:6px 12px;font-size:13px}nav .brand b{display:none}nav .links{margin-left:14px!important}}")  # 휴대폰은 회사 이름 글자를 빼고 표시만 — 받기 버튼이 들어가도 앱 목록이 보이게
+              "@media(max-width:640px){nav .navget{margin-left:10px;padding:6px 12px;font-size:13px}nav .brand b{display:none}nav .links{margin-left:14px!important}}"  # 휴대폰은 회사 이름 글자를 빼고 표시만 — 받기 버튼이 들어가도 앱 목록이 보이게
+              ".promo{padding:clamp(8px,2vw,24px) 0 clamp(40px,6vw,80px)}.promo video{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:3/2;margin:0 auto;border-radius:clamp(16px,2vw,28px);background:#0001;object-fit:cover}")
+# 보일 때만 재생, 줄인 움직임 설정이면 재생하지 않고 첫 장면만(재생 버튼 보이게)
+PROMO_JS = "const pv=document.querySelector('.promo video');if(pv){if(matchMedia('(prefers-reduced-motion: reduce)').matches){pv.controls=true}else{new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){pv.play().catch(()=>{pv.controls=true})}else pv.pause()}),{threshold:.35}).observe(pv)}}"
 def write(a, css, body, js="", navcls="", lang="ko"):
     sl = a["slug"]; bg, fg, ac = TONE[sl]; alts = ALTS.get(sl)
     # 2026-11-29 판 #524(대표님: 다하고 pro도 빼줘) — 위쪽 메뉴에 늘 보이는 받기 버튼(레퍼런스 8곳 중 5곳). 글자·바탕은 그 페이지 글자색·바탕색을 뒤집어 어느 바탕에서도 보이게
     cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}" href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang]["NAV_GET"])}</a>') if a["released"] else ""
     css += NAVGET_CSS
+    # 같은 카드 — 스토어 검색 영상 한 편을 첫 화면 바로 아래에(레퍼런스 8곳 중 6곳). 영상 글자가 한국어라 한국어 페이지만. raw/<앱>/promo.mp4 가 있는 앱만
+    if lang == "ko" and os.path.exists(f"raw/{sl}/promo.mp4") and "</header>" in body:
+        for f in ("promo.mp4", "promo.jpg"): shutil.copy(f"raw/{sl}/{f}", f"{OUT}/{sl}/{f}")
+        body = body.replace("</header>", f'</header><section class="promo"><div class="in"><video muted loop playsinline preload="none" poster="promo.jpg" aria-label="{e(a["ko_name"])} 소개 영상" width="1200" height="800"><source src="promo.mp4" type="video/mp4"></video></div></section>', 1)
+        js += PROMO_JS
     if lang == "ko":
         og_image(f"{OUT}/{sl}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], a["ko_name"], a["seo"]["store_name"].split(" - ")[-1].split(": ")[-1], os.path.join(a["raw_dir"], a["hero"][0] + ".png"))
         kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in a["seo"]["keywords"])}</div>'
