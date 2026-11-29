@@ -136,7 +136,7 @@ def foot_for(lang): return ('<footer class="foot"><div class="in"><div class="ft
            '</div></footer><style>footer.foot .in{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;font-size:14px}footer.foot .ft-links{display:flex;gap:18px;flex-wrap:wrap;opacity:.6}footer.foot .ft-line{opacity:.6;overflow-wrap:anywhere}footer.foot .fam{margin-top:8px}footer.foot .fam ul{left:0;right:auto}</style>')
 LANG_CSS = "nav .fam{flex:none;margin-left:16px;align-self:center}nav .fam summary{padding:6px 11px;border-radius:10px;font-size:13px;font-weight:600;gap:8px;white-space:nowrap}nav .fam ul{top:calc(100% + 8px);bottom:auto;left:auto;right:0;min-width:150px}"
 
-def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favicon.png", og="/og.png", lang="ko", alts=None):
+def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favicon.png", og="/og.png", lang="ko", alts=None, cta=""):
     navlinks = "".join(f'<a href="/{a["slug"]}/">{e(a["ko_name"])}</a>' for a in apps)
     if not OLD:
         # 새 주소(2026-11-19): 홈은 도구·블로그 페이지와 같은 메뉴, 앱 상세는 앱 목록(지금 앱 표시).
@@ -164,7 +164,7 @@ def page(path, title, desc, css, body, js="", extra="", navcls="", icon="/favico
 <meta property="og:type" content="website"><meta property="og:locale" content="{LOCALE[lang]}">{alt_links}<meta property="og:site_name" content="Importants Studio"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{BASE}{og}">{extra}
 {GA_HEAD}<style>{BASE_CSS}{LANG_CSS if alts else ""}{css}</style></head><body>
-<nav class="{navcls}"><div class="in"><a class="brand" href="https://importants-studio.com/"><img src="/mark.png" alt="" width="24" height="24"><b>Importants Studio</b></a><div class="links">{navlinks}</div>{lng}</div></nav>
+<nav class="{navcls}"><div class="in"><a class="brand" href="https://importants-studio.com/"><img src="/mark.png" alt="" width="24" height="24"><b>Importants Studio</b></a><div class="links">{navlinks}</div>{cta}{lng}</div></nav>
 {body}
 {foot if not OLD else FOOT_OLD}
 <script>document.addEventListener('DOMContentLoaded',()=>{{{REVEAL_JS}{js}}});{STORE_JS}</script></body></html>"""
@@ -186,17 +186,22 @@ def app_meta(a, lang="ko"):
     x = f'\n<meta name="keywords" content="{e(", ".join(kws))}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>'
     if a["released"]: x += f'\n<meta name="apple-itunes-app" content="app-id={a["id"]}">'
     return x
+NAVGET_CSS = ("nav .navget{display:inline-block;flex:none;margin-left:16px;padding:7px 15px;border-radius:99px;background:var(--nb);color:var(--nf);font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:none;transition:opacity .2s}nav .navget:hover{opacity:.85}"
+              "@media(max-width:640px){nav .navget{margin-left:10px;padding:6px 12px;font-size:13px}nav .brand b{display:none}nav .links{margin-left:14px!important}}")  # 휴대폰은 회사 이름 글자를 빼고 표시만 — 받기 버튼이 들어가도 앱 목록이 보이게
 def write(a, css, body, js="", navcls="", lang="ko"):
     sl = a["slug"]; bg, fg, ac = TONE[sl]; alts = ALTS.get(sl)
+    # 2026-11-29 판 #524(대표님: 다하고 pro도 빼줘) — 위쪽 메뉴에 늘 보이는 받기 버튼(레퍼런스 8곳 중 5곳). 글자·바탕은 그 페이지 글자색·바탕색을 뒤집어 어느 바탕에서도 보이게
+    cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}" href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang]["NAV_GET"])}</a>') if a["released"] else ""
+    css += NAVGET_CSS
     if lang == "ko":
         og_image(f"{OUT}/{sl}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], a["ko_name"], a["seo"]["store_name"].split(" - ")[-1].split(": ")[-1], os.path.join(a["raw_dir"], a["hero"][0] + ".png"))
         kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in a["seo"]["keywords"])}</div>'
-        open(f"{OUT}/{sl}/index.html", "w").write(page(f"/{sl}/", a["seo"]["title"], a["seo"]["description"], css, body + kw, js, app_meta(a), navcls, icon=f"/{sl}/icon.png", og=f"/{sl}/og.png", alts=alts))
+        open(f"{OUT}/{sl}/index.html", "w").write(page(f"/{sl}/", a["seo"]["title"], a["seo"]["description"], css, body + kw, js, app_meta(a), navcls, icon=f"/{sl}/icon.png", og=f"/{sl}/og.png", alts=alts, cta=cta))
         return
     J = MT[lang][sl]; sj = J["seo"]; d = f"{OUT}/{lang}/{sl}"
     og_image(f"{d}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], J["name"], sj["og_sub"], os.path.join(J["_raw"], a["hero"][0] + ".png"), font=OG_FONT[lang])
     kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in sj["keywords"])}</div>'
-    open(f"{d}/index.html", "w").write(page(f"/{lang}/{sl}/", sj["title"], sj["description"], css, body + kw, js, app_meta(a, lang), navcls, icon=f"/{sl}/icon.png", og=f"/{lang}/{sl}/og.png", lang=lang, alts=alts))
+    open(f"{d}/index.html", "w").write(page(f"/{lang}/{sl}/", sj["title"], sj["description"], css, body + kw, js, app_meta(a, lang), navcls, icon=f"/{sl}/icon.png", og=f"/{lang}/{sl}/og.png", lang=lang, alts=alts, cta=cta))
 
 TONE = {"fairlypaid": ("#ECF5CC", "#101114", "#3F5A0A"), "chaekkan": ("#0E1220", "#E9ECF5", "#F5B544"), "reckoner": ("#F1EEE7", "#141414", "#FF5B14"), "floorlog": ("#E3EDEB", "#1D2B2B", "#2C6A68"), "lucky-bite": ("#FFF1E6", "#2A1A10", "#FF7A3D"), "quiz-bite": ("#EAF0FF", "#1B2440", "#4F7CFF"), "officekit": ("#0F1424", "#FFFFFF", "#7EA0FF"), "maejeum": ("#EFECE5", "#2B2B2D", "#4A5C52"), "loary": ("#040B22", "#EEF0FF", "#B9B0FF"), "afterimage": ("#1C273A", "#EEF2F8", "#8CB4E6")}
 
