@@ -57,20 +57,22 @@ for a in APPS:
 A = {a["slug"]: a for a in apps}
 # 다국어(2026-11-28, 판 카드 #495): 다른 언어 페이지는 /<언어>/<앱>/, 문구는 tools/marketing_<언어>.json(세션이 번역, 사장님 확인).
 # 앱이 지원하는 언어를 모두 낸다. 번역이 있는 앱만 위쪽 메뉴 오른쪽·맨 아래에 언어 고르기를 둔다(떠 있는 버튼은 두지 않음 — 레퍼런스 21곳 중 0곳).
-LANG_ORDER = ["ko", "en", "ja", "zh-hant"]
+LANG_ORDER = ["ko", "en", "ja", "zh-hans", "zh-hant"]
 MT = {l: L(f"marketing_{l}.json") for l in LANG_ORDER[1:]}; MJ = MT["ja"]
 UI = {"ko": C, **{l: MT[l]["_ui"] for l in MT}}
 LANGS = {"ko": "한국어", **{l: MT[l]["_ui"]["LANG"] for l in MT}}
-LHL = {"ko": "ko", "en": "en", "ja": "ja", "zh-hant": "zh-Hant"}            # hreflang·html lang
-CC = {"ko": "kr", "en": "us", "ja": "jp", "zh-hant": "tw"}                   # 앱스토어 나라
-LOCALE = {"ko": "ko_KR", "en": "en_US", "ja": "ja_JP", "zh-hant": "zh_TW"}
-CUR = {"ko": "KRW", "en": "USD", "ja": "JPY", "zh-hant": "TWD"}
+LHL = {"ko": "ko", "en": "en", "ja": "ja", "zh-hans": "zh-Hans", "zh-hant": "zh-Hant"}            # hreflang·html lang
+CC = {"ko": "kr", "en": "us", "ja": "jp", "zh-hans": "sg", "zh-hant": "tw"}   # 간체: 중국 본토 스토어엔 안 냄(ICP) → 싱가포르                   # 앱스토어 나라
+LOCALE = {"ko": "ko_KR", "en": "en_US", "ja": "ja_JP", "zh-hans": "zh_CN", "zh-hant": "zh_TW"}
+CUR = {"ko": "KRW", "en": "USD", "ja": "JPY", "zh-hans": "SGD", "zh-hant": "TWD"}
 ALTS = {} if OLD else {s: {l: (f"/{s}/" if l == "ko" else f"/{l}/{s}/") for l in LANG_ORDER if l == "ko" or s in MT[l]} for s in A if any(s in MT[l] for l in MT)}
 
 from PIL import ImageDraw, ImageFont
 FONT = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
 FONT_JA = ("/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W5.ttc")   # 일본어 공유 그림(맥 기본 글꼴)
-OG_FONT = {"ja": FONT_JA, "zh-hant": ("/System/Library/Fonts/STHeiti Medium.ttc", "/System/Library/Fonts/STHeiti Light.ttc"), "en": None}   # 번체는 Heiti TC(0번)
+OG_FONT = {"ja": FONT_JA, "zh-hans": (("/System/Library/Fonts/STHeiti Medium.ttc", 1), ("/System/Library/Fonts/STHeiti Light.ttc", 1)), "zh-hant": ("/System/Library/Fonts/STHeiti Medium.ttc", "/System/Library/Fonts/STHeiti Light.ttc"), "en": None}   # 번체는 Heiti TC(0번)
+def _font(spec, size):   # 글꼴 파일 또는 (파일, 그 안 번호) — 헤이티는 0번 번체·1번 간체
+    path, idx = spec if isinstance(spec, tuple) else (spec, 0); return ImageFont.truetype(path, size, index=idx)
 def og_image(dst, bg, fg, ac, icons, name, sub, shot=None, font=None):
     """공유·검색 미리보기 1200x630: 아이콘·앱 이름·앱스토어 부제 + 화면 한 장"""
     W, H = 1200, 630; im = Image.new("RGB", (W, H), bg); dr = ImageDraw.Draw(im)
@@ -78,7 +80,7 @@ def og_image(dst, bg, fg, ac, icons, name, sub, shot=None, font=None):
     for k, ic in enumerate(icons):
         i = Image.open(ic).convert("RGBA").resize((132, 132) if len(icons) == 1 else (96, 96)); mk = Image.new("L", i.size, 0)
         ImageDraw.Draw(mk).rounded_rectangle((0, 0, *i.size), radius=int(i.size[0] * .23), fill=255); im.paste(i, (x + k * 112, 120), mk)
-    f1 = ImageFont.truetype(FONT, 74 if len(name) < 10 else 60, index=6) if not font else ImageFont.truetype(font[0], 74 if len(name) < 10 else 60); f2 = ImageFont.truetype(FONT, 34, index=4) if not font else ImageFont.truetype(font[1], 34)
+    f1 = ImageFont.truetype(FONT, 74 if len(name) < 10 else 60, index=6) if not font else _font(font[0], 74 if len(name) < 10 else 60); f2 = ImageFont.truetype(FONT, 34, index=4) if not font else _font(font[1], 34)
     dr.text((80, 300), name, font=f1, fill=fg)
     y = 400
     lines, cur, maxw = [], "", (560 if shot else 1040)
@@ -602,7 +604,8 @@ SAMPLE_KO = ["낯익은 목소리에 은하는 뒤돌아봤다. 학생회장인 
 SAMPLE_JA = ["聞き慣れた声に、星乃は振り返った。生徒会長の悠真だった。", "悠真は回廊の向こう側に立っていた。手には一冊の本を持っている。", "「ちょっと、考えごと」", "悠真は歩み寄り、窓辺に立った。ふたりのあいだに、静かな夜気がしみ込んでくる。", "この学校でいちばん静かな場所、誰も訪れない星明かりの回廊。", "ここにいるあいだだけは、悩みも怖さも、すべて消えてしまう気がした。"]  # 앱 일본어 견본(content/store/v2/sample_ja '星明かりの回廊 1巻')과 같은 문장
 SAMPLE_EN = ["Maya turned at the familiar voice. It was Ethan, the student council president.", "He stood at the opposite end of the corridor with a book in one hand.", "“Nothing. Just thinking.”", "Ethan walked over and stopped beside the window. The still night air seemed to slip in between them.", "This was the quietest place in the school, the Starlight Corridor no one ever visited.", "Here, at least, worries and fears felt as if they could simply disappear."]  # 앱 영어 견본 'Starlight Corridor Vol. 1'
 SAMPLE_ZH = ["聽見熟悉的聲音，星河回過頭。是學生會會長陳彥宇。", "彥宇站在迴廊的另一端，手裡拿著一本書。", "「沒什麼，只是想安靜想點事情。」", "彥宇走近，停在窗邊。靜謐的夜風從兩人之間緩緩滲入。", "這裡是學校裡最安靜的地方，幾乎沒有人會來的星光迴廊。", "只有在這裡，煩惱也好，害怕也好，好像都會暫時消失。"]  # 앱 번체 견본 '星光迴廊 第1卷'
-SAMPLES = {"ja": SAMPLE_JA, "en": SAMPLE_EN, "zh-hant": SAMPLE_ZH}
+SAMPLE_ZHS = ["听见熟悉的声音，星河回过头。是学生会会长陈彦宇。", "彦宇站在回廊的另一端，手里拿着一本书。", "「没什么，只是想安静想点事情。」", "彦宇走近，停在窗边。静谧的夜风从两人之间缓缓渗入。", "这里是学校里最安静的地方，几乎没有人会来的星光回廊。", "只有在这里，烦恼也好，害怕也好，好像都会暂时消失。"]  # 앱 간체 견본 '星光回廊 第1卷'(판 #497)
+SAMPLES = {"ja": SAMPLE_JA, "en": SAMPLE_EN, "zh-hans": SAMPLE_ZHS, "zh-hant": SAMPLE_ZH}
 CK_UI_KO = {"sample_book": "별빛 회랑 1권", "para": "문단", "font": "글자 크기", "font_glyph": "가", "FAQ": "자주 묻는 질문",
             "alt": {"library": "책장", "reader": "텍스트 리더", "free": "고전 목록", "free_card": "한국 근대 문학 인기 목록에서 받기", "resume": "책장의 이어서 카드", "original": "중국어 원문", "translate": "한국어 번역과 원문", "webtoon": "세로 스크롤 만화", "mark": "형광펜 칠한 문단", "mark_card": "형광펜 모아 보기", "pdf": "PDF 리더", "toc": "PDF 목차", "wifi": "PC에서 책 넣기", "wifi_card": "PC 브라우저 주소와 숫자 4자리"}}
 def ck_page(lang):
@@ -649,7 +652,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
 .faq{padding:clamp(56px,7vw,90px) 0;border-top:1px solid #1B2135}.faq .in{max-width:820px}.faq h2{font-family:"Nanum Myeongjo",serif;font-size:clamp(24px,3vw,34px);font-weight:800;margin:0 0 22px}.faq details{border-bottom:1px solid #232A42;padding:18px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px}.faq p{margin:12px 0 0;color:#8A93AD;line-height:1.75}
 @media(max-width:900px){.hero .in,.page .in,.tts .in,.feat .in,.why .grid{grid-template-columns:minmax(0,1fr)}.feat.rev .tx{order:0}.stage{height:420px;gap:12px}.stage .phone{--w:min(42vw,170px)}.stage .phone:last-child{margin-top:50px}.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.paper{height:400px}}"""
   stars = "".join(f'<i class="star" style="left:{x}%;top:{y}%;animation-delay:-{d}s"></i>' for x, y, d in [(8,12,0),(22,30,1.2),(46,8,2.4),(64,22,.6),(84,10,3.1),(92,40,1.8),(30,70,2.7),(74,66,.3),(56,86,3.6),(12,54,1.1)])
-  sents = ("" if lang in ("ja", "zh-hant") else " ").join(f"<span>{e(t)}</span>" for t in SAMPLE) + " "   # 일본어는 문장 사이를 띄우지 않음
+  sents = ("" if lang in ("ja", "zh-hans", "zh-hant") else " ").join(f"<span>{e(t)}</span>" for t in SAMPLE) + " "   # 일본어는 문장 사이를 띄우지 않음
   paras = "".join(f"<p>{e(t)}</p>" for t in SAMPLE)
   # 1.1: 스토어 스크린샷(app/Chaekkan/content/store/v2)과 같은 문장·같은 화면. 구간마다 움직임 하나(번역 전환·만화 스크롤·카드 올라옴)
   def ck_crop(name, box, dst, w=900):
@@ -690,10 +693,10 @@ const tick=()=>{const r=rd.getBoundingClientRect();if(r.top<innerHeight&&r.botto
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(tick,2200);tick();
 const wt=document.getElementById('wti'),ws=wt.closest('.wt');const wf=()=>{const r=ws.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));const sc=wt.parentElement;wt.style.transform='translateY('+(-(wt.offsetHeight-sc.clientHeight)*p)+'px)'};addEventListener('scroll',wf,{passive:true});addEventListener('resize',wf);wt.complete?wf():wt.onload=wf;"""
   if lang != "ko":   # 그 언어 글꼴(나눔명조·Pretendard 에 가나·번체 한자가 없음). 영어는 Noto Serif + Pretendard
-    sf, sa = {"ja": ("Noto Serif JP", "Noto Sans JP"), "zh-hant": ("Noto Serif TC", "Noto Sans TC"), "en": ("Noto Serif", "Pretendard Variable")}[lang]
+    sf, sa = {"ja": ("Noto Serif JP", "Noto Sans JP"), "zh-hans": ("Noto Serif SC", "Noto Sans SC"), "zh-hant": ("Noto Serif TC", "Noto Sans TC"), "en": ("Noto Serif", "Pretendard Variable")}[lang]
     fams = "&".join(f"family={f.replace(' ', '+')}:wght@400;500;700;800" for f in ([sf, sa] if lang != "en" else [sf]))
     css = css.replace("@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');", f"@import url('https://fonts.googleapis.com/css2?{fams}&display=swap');")
-    if lang in ("ja", "zh-hant"):   # 띄어쓰기가 없어 keep-all 이면 한 줄로 넘침. 제목은 구절 단위(크롬, 일본어), 그 밖은 글자 단위
+    if lang in ("ja", "zh-hans", "zh-hant"):   # 띄어쓰기가 없어 keep-all 이면 한 줄로 넘침. 제목은 구절 단위(크롬, 일본어), 그 밖은 글자 단위
         css += "body{word-break:normal;line-break:strict;overflow-wrap:anywhere}h1,h2,h3,h4,.k,.hstats b{word-break:auto-phrase}.hero h1{font-size:clamp(32px,3.5vw,50px)}.hstats b{font-size:clamp(15px,1.25vw,18px)}"
     else:
         css += "body{word-break:normal;overflow-wrap:break-word}.hero h1{font-size:clamp(34px,3.2vw,46px);letter-spacing:-.02em}.hstats b{font-size:clamp(15px,1.3vw,19px)}"   # 일본어 글자가 넓어 한국어 크기로는 제목이 4줄로 꺾임   # 일본어는 띄어쓰기가 없어 keep-all 이면 한 줄로 넘침. 제목은 구절 단위(크롬), 사파리는 글자 단위
@@ -1001,7 +1004,7 @@ open(f"{OUT}/index.html", "w").write(page("/", "Importants Studio", "우리의 �
     extra="".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (org, site, lst))))
 
 today = datetime.date.today().isoformat()
-open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps]) + "</urlset>\n")
+open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps] + [lp for a in apps for l, lp in ALTS.get(a['slug'], {}).items() if l != "ko"]) + "</urlset>\n")
 open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /review/\nSitemap: {BASE}/sitemap.xml\n")
 rss = "".join(f"<item><title>{e(a['seo']['store_name'])}</title><link>{BASE}/{a['slug']}/</link><guid>{BASE}/{a['slug']}/</guid><description>{e(a['seo']['description'])}</description></item>" for a in apps)
 open(f"{OUT}/rss.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Importants Studio</title><link>{BASE}/</link><description>{e(C["STUDIO_SUB"])}</description><language>ko</language><lastBuildDate>{datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>{rss}</channel></rss>\n')
