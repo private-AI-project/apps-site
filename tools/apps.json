@@ -6,7 +6,7 @@
   "privacy": "https://importants-studio.com/privacy/luckybite/",
   "color": "#FF7A3D",
   "raw_dir": "raw/lucky-bite",
-  "ko_name": "뽑기 한입",
+  "ko_name": "뽑기 한입", "en_name": "Lucky Bite",
   "hero": [
    "home",
    "ladder"
@@ -26,7 +26,7 @@
   "privacy": "https://importants-studio.com/privacy/floorlog/",
   "color": "#2C6A68",
   "raw_dir": "raw/floorlog",
-  "ko_name": "FloorLog",
+  "ko_name": "FloorLog", "en_name": "FloorLog",
   "hero": [
    "record",
    "pattern"
@@ -48,7 +48,7 @@
   "privacy": "https://importants-studio.com/privacy/reckoner/",
   "color": "#FF5B14",
   "raw_dir": "raw/reckoner",
-  "ko_name": "Reckoner",
+  "ko_name": "Reckoner", "en_name": "Reckoner",
   "hero": [
    "picker",
    "live"
@@ -72,7 +72,7 @@
   "privacy": "https://importants-studio.com/privacy/quizbite/",
   "color": "#0436C9",
   "raw_dir": "raw/brain-sixpack",
-  "ko_name": "브레인 식스팩",
+  "ko_name": "브레인 식스팩", "en_name": "Brain Sixpack",
   "hero": [
    "sheet"
   ]
@@ -84,7 +84,7 @@
   "privacy": "https://importants-studio.com/privacy/maejeum/",
   "color": "#4A5C52",
   "raw_dir": "raw/maejeum",
-  "ko_name": "맺음",
+  "ko_name": "맺음", "en_name": "Maejeum",
   "icon": "raw/maejeum/icon.png",
   "hero": [
    "funeral",
@@ -98,7 +98,7 @@
   "privacy": "https://importants-studio.com/privacy/chaekkan/",
   "color": "#F5B544",
   "raw_dir": "raw/chaekkan",
-  "ko_name": "책칸",
+  "ko_name": "책칸", "en_name": "Chaekkan",
   "icon": "raw/chaekkan/icon.png",
   "hero": [
    "s1_library",
@@ -116,7 +116,7 @@
   "privacy": "https://importants-studio.com/privacy/officekit/",
   "color": "#315DFE",
   "raw_dir": "raw/officekit",
-  "ko_name": "오피스킷",
+  "ko_name": "오피스킷", "en_name": "OfficeKit",
   "icon": "raw/officekit/icon.png",
   "hero": [
    "library",
@@ -134,7 +134,7 @@
   "privacy": "https://importants-studio.com/privacy/fairlypaid/",
   "color": "#101114",
   "raw_dir": "raw/fairlypaid",
-  "ko_name": "일한만큼 받자",
+  "ko_name": "일한만큼 받자", "en_name": "FairlyPaid",
   "icon": "raw/fairlypaid/icon.png",
   "hero": [
    "home",
@@ -157,7 +157,7 @@
   "privacy": "https://importants-studio.com/privacy/loary/",
   "color": "#141A3A",
   "raw_dir": "raw/loary",
-  "ko_name": "로아리",
+  "ko_name": "로아리", "en_name": "Loary",
   "icon": "raw/loary/icon.png",
   "hero": [
    "s1_home",
@@ -172,7 +172,7 @@
   "privacy": "https://importants-studio.com/privacy/afterimage/",
   "color": "#1C273A",
   "raw_dir": "raw/afterimage",
-  "ko_name": "잔상",
+  "ko_name": "잔상", "en_name": "Afterimage",
   "icon": "raw/afterimage/icon.png",
   "hero": [
    "s1_pending",
