@@ -35,6 +35,8 @@ def save(src, dst, width, fmt="WEBP"):
     if im.width > width: im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     (im.save(dst, fmt, quality=88, method=6) if fmt == "WEBP" else im.save(dst, fmt)); return os.path.basename(dst)
 
+STORE_LK = {}   # 스토어 버전·고친 날·개발자 페이지(판 카드 #617 11번) — 아래 아이콘 받는 조회에서 같이 적는다. 별점은 화면에 안 보여서 넣지 않는다(#100)
+
 apps = []
 for a in APPS:
     d = os.path.join(OUT, a["slug"]); os.makedirs(d)
@@ -46,7 +48,7 @@ for a in APPS:
         r = _res[0]
         tmp = os.path.join(d, "_i")
         with urllib.request.urlopen(r["artworkUrl512"].replace("512x512bb", "1024x1024bb"), timeout=60) as f: open(tmp, "wb").write(f.read())
-        save(tmp, f"{d}/icon.png", 512, "PNG"); os.remove(tmp); store = r["trackViewUrl"].split("?")[0]; rating = (r.get("averageUserRating"), r.get("userRatingCount", 0))
+        save(tmp, f"{d}/icon.png", 512, "PNG"); os.remove(tmp); store = r["trackViewUrl"].split("?")[0]; STORE_LK[str(a["id"])] = {"version": r.get("version"), "date": (r.get("currentVersionReleaseDate") or "")[:10], "dev": (r.get("artistViewUrl") or "").split("?")[0]}; rating = (r.get("averageUserRating"), r.get("userRatingCount", 0))
     else:
         save(a["icon"], f"{d}/icon.png", 512, "PNG"); store = f"https://apps.apple.com/kr/app/id{a['id']}"; rating = (None, 0)
     m = M[a["slug"]]
@@ -55,6 +57,7 @@ for a in APPS:
     mood = save(f"raw/ai/{a['slug']}.png", f"{d}/mood.webp", 1600) if os.path.exists(f"raw/ai/{a['slug']}.png") else ""  # AI 분위기 이미지(tools/gen_images.py)
     apps.append({**a, "m": m, "store": store, "shots": shots, "mood": mood, "rating": rating, "seo": SEO[a["slug"]]})
 A = {a["slug"]: a for a in apps}
+SAME_AS = [x for x in (next((v["dev"] for v in STORE_LK.values() if v["dev"]), ""), "https://x.com/importants_kr") if x]
 # 다국어(2026-11-28, 판 카드 #495): 다른 언어 페이지는 /<언어>/<앱>/, 문구는 tools/marketing_<언어>.json(세션이 번역, 사장님 확인).
 # 앱이 지원하는 언어를 모두 낸다. 번역이 있는 앱만 위쪽 메뉴 오른쪽·맨 아래에 언어 고르기를 둔다(떠 있는 버튼은 두지 않음 — 레퍼런스 21곳 중 0곳).
 LANG_ORDER = ["ko", "en", "ja", "zh-hans", "zh-hant"]
@@ -175,8 +178,11 @@ def app_meta(a, lang="ko"):
     cat = {"fairlypaid": "FinanceApplication", "lucky-bite": "EntertainmentApplication", "brain-sixpack": "GameApplication", "officekit": "UtilitiesApplication", "maejeum": "LifestyleApplication", "reckoner": "SportsApplication", "floorlog": "UtilitiesApplication", "chaekkan": "BookApplication", "loary": "HealthApplication", "afterimage": "PhotographyApplication"}[a["slug"]]
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": a["seo"]["store_name"], "alternateName": a["ko_name"], "operatingSystem": "iOS", "applicationCategory": cat,
           "description": a["seo"]["description"], "keywords": ", ".join(a["seo"]["keywords"]), "image": f"{BASE}/{a['slug']}/icon.png", "screenshot": [f"{BASE}/{a['slug']}/{a['shots'][h]}" for h in a["hero"]],
-          "url": f"{BASE}/{a['slug']}/", "installUrl": a["store"], "publisher": {"@type": "Organization", "name": "Importants Studio", "url": BASE},
+          "url": f"{BASE}/{a['slug']}/", "installUrl": a["store"], "publisher": {"@type": "Organization", "name": "Importants Studio", "url": BASE, "sameAs": SAME_AS},
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}
+    lk = STORE_LK.get(str(a["id"])) or {}
+    if lk.get("version"): ld["softwareVersion"] = lk["version"]
+    if lk.get("date"): ld["dateModified"] = lk["date"]
     if lang != "ko":
         J = MT[lang][a["slug"]]; sj = J["seo"]
         ld.update({"name": f'{J["name"]} - {sj["og_sub"]}', "alternateName": J["name"], "description": sj["description"], "keywords": ", ".join(sj["keywords"]),
@@ -193,6 +199,20 @@ NAVGET_CSS = ("nav .navget{display:inline-block;flex:none;margin-left:16px;paddi
               ".promo{padding:clamp(8px,2vw,24px) 0 clamp(40px,6vw,80px)}.promo video{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:3/2;margin:0 auto;border-radius:clamp(16px,2vw,28px);background:#0001;object-fit:cover}")
 # 보일 때만 재생, 줄인 움직임 설정이면 재생하지 않고 첫 장면만(재생 버튼 보이게)
 PROMO_JS = "const pv=document.querySelector('.promo video');if(pv){if(matchMedia('(prefers-reduced-motion: reduce)').matches){pv.controls=true}else{new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){pv.play().catch(()=>{pv.controls=true})}else pv.pause()}),{threshold:.35}).observe(pv)}}"
+# 앱 소개 아래쪽 '어떤 때 쓰나요·쓰는 순서·무엇이 남나요' 본문과 자주 묻는 질문(판 카드 #617 9·10번). 문구는 tools/guide.json(세션이 쓰고 대표님 확인). 책칸은 자기 질문 칸이 있어 빼고, 한국어 페이지만
+GUIDE = L("guide.json") if os.path.exists("tools/guide.json") else {}
+GUIDE_CSS = (".guide{padding:clamp(56px,7vw,100px) 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}.guide .in{max-width:780px}.guide .gq{margin:0 0 clamp(40px,5vw,60px)}"
+             ".guide h2{font-size:clamp(22px,2.6vw,30px);line-height:1.35;letter-spacing:-.03em;font-weight:800;margin:0 0 14px}.guide .gq p{font-size:17px;line-height:1.85;opacity:.8;margin:0 0 12px}"
+             ".guide details{border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);padding:18px 0}.guide summary{cursor:pointer;font-weight:700;font-size:17px;line-height:1.5;list-style:none;display:flex;justify-content:space-between;gap:16px}"
+             ".guide summary::-webkit-details-marker{display:none}.guide summary::after{content:'+';opacity:.45;font-weight:400}.guide details[open] summary::after{content:'−'}.guide details p{margin:12px 0 0;font-size:16px;line-height:1.8;opacity:.78}")
+def guide(sl):
+    g = GUIDE.get(sl)
+    if not g: return "", ""
+    secs = "".join(f'<div class="gq r"><h2>{e(x["q"])}</h2>{"".join(f"<p>{e(pp)}</p>" for pp in x["a"])}</div>' for x in g["body"])
+    faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in g["faq"])
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in g["faq"]]}
+    return (f'<section class="guide"><div class="in">{secs}<div class="gfaq r"><h2>{e(C.get("FAQ_T") or "자주 묻는 질문")}</h2>{faq}</div></div></section>',
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 def write(a, css, body, js="", navcls="", lang="ko"):
     sl = a["slug"]; bg, fg, ac = TONE[sl]; alts = ALTS.get(sl)
     # 2026-11-29 판 #524(대표님: 다하고 pro도 빼줘) — 위쪽 메뉴에 늘 보이는 받기 버튼(레퍼런스 8곳 중 5곳). 글자·바탕은 그 페이지 글자색·바탕색을 뒤집어 어느 바탕에서도 보이게
@@ -207,7 +227,10 @@ def write(a, css, body, js="", navcls="", lang="ko"):
     if lang == "ko":
         og_image(f"{OUT}/{sl}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], a["ko_name"], a["seo"]["store_name"].split(" - ")[-1].split(": ")[-1], os.path.join(a["raw_dir"], a["hero"][0] + ".png"))
         kw = f'<div class="in kw">{"".join(f"<span>{e(k)}</span>" for k in a["seo"]["keywords"])}</div>'
-        open(f"{OUT}/{sl}/index.html", "w").write(page(f"/{sl}/", a["seo"]["title"], a["seo"]["description"], css, body + kw, js, app_meta(a), navcls, icon=f"/{sl}/icon.png", og=f"/{sl}/og.png", alts=alts, cta=cta))
+        gh, gld = guide(sl)
+        if gh:
+            k = body.rfind('<section class="end'); body = body[:k] + gh + body[k:] if k >= 0 else body + gh; css += GUIDE_CSS
+        open(f"{OUT}/{sl}/index.html", "w").write(page(f"/{sl}/", a["seo"]["title"], a["seo"]["description"], css, body + kw, js, app_meta(a) + gld, navcls, icon=f"/{sl}/icon.png", og=f"/{sl}/og.png", alts=alts, cta=cta))
         return
     J = MT[lang][sl]; sj = J["seo"]; d = f"{OUT}/{lang}/{sl}"
     og_image(f"{d}/og.png", bg, fg, ac, [f"{OUT}/{sl}/icon.png"], J["name"], sj["og_sub"], os.path.join(J["_raw"], a["hero"][0] + ".png"), font=OG_FONT[lang])
@@ -972,7 +995,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#FAFAF8;
 .k-lucky-bite .ph .phone{transition:transform .55s cubic-bezier(.34,1.7,.5,1)}.k-lucky-bite:hover .ph .phone:first-child{transform:rotate(-9deg) translateY(-12px)}.k-lucky-bite:hover .ph .phone:last-child{transform:rotate(7deg) translateY(-20px)}.k-brain-sixpack .ph .phone{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.k-brain-sixpack .ph .phone:last-child{transition-delay:.12s}.k-brain-sixpack:hover .ph .phone{transform:translateY(-26px)}.k-officekit .ph .phone{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.k-officekit .ph .phone:last-child{z-index:1}.k-officekit:hover .ph .phone:first-child{transform:translateX(42px) scale(.9)}.k-officekit:hover .ph .phone:last-child{transform:translateX(-42px) scale(.96)}.k-maejeum .ph .phone{transition:transform 1.4s cubic-bezier(.2,.6,.2,1)}.k-maejeum:hover .ph .phone{transform:translateY(-10px)}.k-maejeum:hover .ph .phone:last-child{transition-delay:.15s}.card:hover{transform:translateY(-4px)}.k-chaekkan .ph .phone{transition:transform .8s cubic-bezier(.2,.7,.2,1)}.k-chaekkan:hover .ph .phone:first-child{transform:translateY(-10px) rotate(-2deg)}.k-chaekkan:hover .ph .phone:last-child{transform:translateY(-16px) rotateY(-12deg)}.k-reckoner .ph .phone{transition:transform .22s cubic-bezier(.3,1.8,.5,1)}.k-reckoner:hover .ph .phone:first-child{transform:translateY(-14px)}.k-reckoner:hover .ph .phone:last-child{transform:translateY(-14px) scale(1.04)}.k-floorlog .ph .phone{transition:transform .9s cubic-bezier(.2,.7,.2,1)}.k-floorlog:hover .ph .phone{transform:translateY(-12px)}.k-fairlypaid .ph .phone{transition:transform .5s cubic-bezier(.34,1.56,.5,1)}.k-fairlypaid:hover .ph .phone:first-child{transform:translateY(-14px) rotate(-3deg)}.k-fairlypaid:hover .ph .phone:last-child{transform:translateY(-24px) rotate(3deg);transition-delay:.08s}.k-floorlog:hover .ph .phone:last-child{transition-delay:.25s}.k-loary .ph .phone{transition:transform 1.15s cubic-bezier(.3,.7,.2,1)}.k-loary:hover .ph .phone:first-child{transform:translateY(-10px)}.k-loary:hover .ph .phone:last-child{transform:translateY(-18px);transition-delay:.14s}.k-afterimage .ph .phone{transition:transform .6s cubic-bezier(.2,.8,.2,1)}.k-afterimage:hover .ph .phone:first-child{transform:translateY(-8px) rotate(-2.5deg)}.k-afterimage:hover .ph .phone:last-child{transform:translateY(-20px) rotate(2.5deg);transition-delay:.1s}
 .c0,.c3,.c6,.cw{grid-column:span 2;min-height:0;height:clamp(480px,62vh,560px);flex-direction:row}.c0 .tx,.c3 .tx,.c6 .tx,.cw .tx{flex:1;padding:clamp(40px,5vw,64px);align-self:center}.c0 h2,.c3 h2,.c6 h2,.cw h2{font-size:clamp(34px,3.6vw,50px)}.c0 .ph,.c3 .ph,.c6 .ph,.cw .ph{flex:1;height:100%;padding-top:clamp(40px,6vh,64px)}.c0 .ph .phone,.c3 .ph .phone,.c6 .ph .phone{--w:clamp(180px,16vw,220px)}.c0 .ph,.c3 .ph,.c6 .ph{gap:clamp(14px,2vw,24px);flex:0 0 50%}.c0 .tx,.c3 .tx,.c6 .tx{min-width:0}.c3{flex-direction:row-reverse}
 @media(max-width:860px){.wall{grid-template-columns:1fr}.cw{grid-column:auto;height:auto;flex-direction:column}.c0 .tx,.c3 .tx,.c6 .tx,.cw .tx{align-self:stretch;flex:none}.cw .tx{padding:40px 30px 0}.cw .ph{height:300px;padding-top:30px;flex:none}.c0,.c3,.c6{grid-column:auto;flex-direction:column}.c0 .tx,.c3 .tx,.c6 .tx{padding:40px 30px 0}.card .tx{padding:36px 30px 0}.ph .phone,.c0 .ph .phone,.c3 .ph .phone,.c6 .ph .phone{--w:140px}.ph{gap:12px;height:300px}.c0 .ph,.c3 .ph,.c6 .ph{height:300px;padding-top:30px;flex:none}.card{min-height:0}}"""
-org = {"@context": "https://schema.org", "@type": "Organization", "name": "Importants Studio", "url": f"{BASE}/", "logo": f"{BASE}/favicon.png", "email": MAIL}
+org = {"@context": "https://schema.org", "@type": "Organization", "name": "Importants Studio", "url": f"{BASE}/", "logo": f"{BASE}/favicon.png", "email": MAIL, "sameAs": SAME_AS}
 site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Importants Studio", "url": f"{BASE}/", "inLanguage": "ko"}
 lst = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{a['slug']}/", "name": a["seo"]["store_name"]} for i, a in enumerate(apps)]}
 import re as _re
