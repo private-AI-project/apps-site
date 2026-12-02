@@ -18,13 +18,7 @@ for d in tools days blog _astro c g s game og apps work; do
 done
 cp "$MAIN/dist-app/rss.xml" dist-app/blog-rss.xml   # 앱 소개 rss.xml 과 겹치지 않게
 cp "$MAIN/dist-app/ads.txt" dist-app/ads.txt         # 애드센스(새 도메인 승인용)
-# 사이트맵: 앱 소개 + 도구·날짜·글
-{
-  echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-  echo "<url><loc>https://importants-app.com/</loc></url>"
-  (cd dist-app && find . -name index.html ! -path './review/*' ! -path './c/*' ! -path './g/*' ! -path './s/*' ! -path './game/*' | sed 's|^\./||; s|index\.html$||' | grep -v '^$' | sort | sed 's|^|<url><loc>https://importants-app.com/|; s|$|</loc></url>|')
-  echo '</urlset>'
-} > dist-app/sitemap.xml
-echo "pages: $(grep -c '<loc>' dist-app/sitemap.xml)"
+# 사이트맵: 앱 소개 + 도구·날짜·글. 넘김·noindex 페이지는 빼고(넘김은 _redirects 301), 고친 날(lastmod)을 붙인다(판 카드 #617)
+"$PY" tools/sitemap.py dist-app "$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/.lastmod.json"
 [ -n "${DRY:-}" ] && exit 0
 npx wrangler deploy
