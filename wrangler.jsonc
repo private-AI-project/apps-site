@@ -3,7 +3,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "importants-app",
   "compatibility_date": "2026-11-18",
+  "main": "worker.js",  // www → 301, 끝 슬래시 넘김 307 → 301(판 카드 #617)
   "observability": { "enabled": true },
-  "assets": { "directory": "dist-app", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "importants-app.com", "custom_domain": true }]
+  "assets": { "directory": "dist-app", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": true },
+  "routes": [{ "pattern": "importants-app.com", "custom_domain": true }, { "pattern": "www.importants-app.com", "custom_domain": true }]
 }

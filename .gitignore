@@ -13,3 +13,6 @@ dist-app/
 
 # 앱·버전 브랜치 작업 폴더(git worktree, 판 카드 #153)
 .branches/
+
+# 사이트맵 고친 날 기록(배포하는 맥에만, 판 카드 #617)
+.lastmod.json
