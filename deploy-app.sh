@@ -20,5 +20,6 @@ cp "$MAIN/dist-app/rss.xml" dist-app/blog-rss.xml   # 앱 소개 rss.xml 과 겹
 cp "$MAIN/dist-app/ads.txt" dist-app/ads.txt         # 애드센스(새 도메인 승인용)
 # 사이트맵: 앱 소개 + 도구·날짜·글. 넘김·noindex 페이지는 빼고(넘김은 _redirects 301), 고친 날(lastmod)을 붙인다(판 카드 #617)
 "$PY" tools/sitemap.py dist-app "$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/.lastmod.json"
+"$PY" tools/llms.py dist-app   # AI 답변 도구용 한 장 목록(판 카드 #617)
 [ -n "${DRY:-}" ] && exit 0
 npx wrangler deploy
