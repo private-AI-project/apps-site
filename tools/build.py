@@ -977,6 +977,8 @@ js = """const av=document.querySelectorAll('.feat .vis');const ao=new Intersecti
 """
 write(a, css, body, js)
 
+exec(open("tools/services.py").read())  # 웹 서비스 소개 페이지(판 카드 #711)
+
 # ───────────────────────── 메인(스튜디오) ─────────────────────────
 cards = ""
 for i, a in enumerate(apps):
@@ -985,6 +987,10 @@ for i, a in enumerate(apps):
     cw_ = " cw" if i == len(apps) - 1 and i % 3 == 1 else ""
     cards += f"""<a class="card c{i}{cw_} k-{a['slug']} r" href="/{a['slug']}/" style="--bg:{bg};--fg:{fg};--ac:{ac}"><div class="tx"><span class="nm"><img src="/{a['slug']}/icon.png" alt="">{e(a['ko_name'])}</span><h2{font}>{br(m['hero_title'])}</h2><span class="go">{e(C['BTN_MORE'])} →</span></div>
 <div class="ph">{''.join(phone(f"/{a['slug']}/{a['shots'][h]}", a['ko_name']) for h in hs[:2])}</div></a>"""
+# 웹 서비스 줄(판 카드 #711): 앱 카드 아래 따로. 누르면 importants-app.com/<서비스>/ 소개 페이지
+svc_cards = "".join(f"""<a class="card cw sv r" href="/{sl}/" style="--bg:{s.get('card_bg', s['tone'][0])};--fg:{s['tone'][1]};--ac:{s['tone'][2]}"><div class="tx"><span class="nm">{svc_word(s)}</span><h2>{br(s['hero_title'])}</h2><span class="go">{e(C['BTN_MORE'])} →</span></div>
+<div class="ph">{''.join(phone(f"/{sl}/{s['_shots'][h]}", s['name']) for h in s['hero'][:2])}</div></a>""" for sl, s in SVC.items())
+if svc_cards: svc_cards = f'<section class="in svcs"><h2 class="svh r">웹 서비스</h2><div class="wall">{svc_cards}</div></section><style>.svcs{{padding-bottom:20px}}.svh{{font-size:clamp(26px,2.8vw,36px);font-weight:900;letter-spacing:-.04em;margin:0 0 22px}}.svcs .wall{{padding-bottom:70px}}.sv .sw{{font-size:20px;font-weight:900;letter-spacing:-.03em}}.sv .sw em{{font-style:normal;color:var(--ac)}}</style>'
 css = """@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap');""" + PRETENDARD + """
 body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#FAFAF8;color:#16181D}nav{background:rgba(250,250,248,.85)}
 .hero{padding:clamp(64px,12vh,128px) 0 clamp(48px,7vh,80px)}.hero h1{font-size:clamp(44px,6.4vw,92px);line-height:1.06;letter-spacing:-.055em;font-weight:900;margin:0}.hero p{font-size:clamp(17px,1.4vw,20px);color:#5E6370;margin:26px 0 0}
@@ -997,7 +1003,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#FAFAF8;
 @media(max-width:860px){.wall{grid-template-columns:1fr}.cw{grid-column:auto;height:auto;flex-direction:column}.c0 .tx,.c3 .tx,.c6 .tx,.cw .tx{align-self:stretch;flex:none}.cw .tx{padding:40px 30px 0}.cw .ph{height:300px;padding-top:30px;flex:none}.c0,.c3,.c6{grid-column:auto;flex-direction:column}.c0 .tx,.c3 .tx,.c6 .tx{padding:40px 30px 0}.card .tx{padding:36px 30px 0}.ph .phone,.c0 .ph .phone,.c3 .ph .phone,.c6 .ph .phone{--w:140px}.ph{gap:12px;height:300px}.c0 .ph,.c3 .ph,.c6 .ph{height:300px;padding-top:30px;flex:none}.card{min-height:0}}"""
 org = {"@context": "https://schema.org", "@type": "Organization", "name": "Importants Studio", "url": f"{BASE}/", "logo": f"{BASE}/favicon.png", "email": MAIL, "sameAs": SAME_AS}
 site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Importants Studio", "url": f"{BASE}/", "inLanguage": "ko"}
-lst = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{a['slug']}/", "name": a["seo"]["store_name"]} for i, a in enumerate(apps)]}
+lst = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/{a['slug']}/", "name": a["seo"]["store_name"]} for i, a in enumerate(apps)] + [{"@type": "ListItem", "position": len(apps) + j + 1, "url": f"{BASE}/{sl}/", "name": s["seo"]["title"]} for j, (sl, s) in enumerate(SVC.items())]}
 import re as _re
 def home_more():
     """새 주소 홈: 같은 도메인의 도구·새 글로 잇는 칸(제목은 도구·블로그 페이지의 기존 영어 제목 그대로)."""
@@ -1023,11 +1029,11 @@ def home_more():
 
 og_image(f"{OUT}/og.png", "#FAFAF8", "#16181D", "#5E6370", [f"{OUT}/{a['slug']}/icon.png" for a in apps], "Importants Studio", C["STUDIO_SUB"])
 open(f"{OUT}/index.html", "w").write(page("/", "Importants Studio | 아이폰 앱과 무료 웹 도구", "책칸, 뽑기 한입, FloorLog 같은 아이폰 앱과 사다리타기, 제비뽑기, PDF 합치기처럼 설치 없이 쓰는 무료 웹 도구를 만들어요.", css,  # 검색 결과 제목·설명(2026-11-23 사장님 문장, 판 카드 #101): 길면 잘려서 짧게
-    f'<header class="hero"><div class="in r"><h1>{br(C["STUDIO_HEADLINE"])}</h1><p>{e(C["STUDIO_SUB"])}</p></div></header><div class="in wall">{cards}</div>',
+    f'<header class="hero"><div class="in r"><h1>{br(C["STUDIO_HEADLINE"])}</h1><p>{e(C["STUDIO_SUB"])}</p></div></header><div class="in wall">{cards}</div>{svc_cards}',
     extra="".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (org, site, lst))))
 
 today = datetime.date.today().isoformat()
-open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps] + [lp for a in apps for l, lp in ALTS.get(a['slug'], {}).items() if l != "ko"]) + "</urlset>\n")
+open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps] + [f"/{sl}/" for sl in SVC] + [lp for a in apps for l, lp in ALTS.get(a['slug'], {}).items() if l != "ko"]) + "</urlset>\n")
 open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /review/\nSitemap: {BASE}/sitemap.xml\n")
 rss = "".join(f"<item><title>{e(a['seo']['store_name'])}</title><link>{BASE}/{a['slug']}/</link><guid>{BASE}/{a['slug']}/</guid><description>{e(a['seo']['description'])}</description></item>" for a in apps)
 open(f"{OUT}/rss.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Importants Studio</title><link>{BASE}/</link><description>{e(C["STUDIO_SUB"])}</description><language>ko</language><lastBuildDate>{datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>{rss}</channel></rss>\n')
