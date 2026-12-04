@@ -21,17 +21,18 @@ def meta(url):
     return t, html.unescape(d.group(1)) if d else ""
 
 
-groups = {"앱": [], "무료 웹 도구": [], "날짜·공휴일": [], "생활 정보 글": []}
+SVC = [k for k, v in __import__("json").load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "services.json"))).items() if not k.startswith("_") and v.get("live")]  # 웹 서비스(판 카드 #711)
+groups = {"앱": [], "웹 서비스": [], "무료 웹 도구": [], "날짜·공휴일": [], "생활 정보 글": []}
 for u in urls:
     p = u[len(BASE):]
     if p == "/" or re.match(r"^/(en|ja|zh-hans|zh-hant)/", p):
         continue  # 첫 화면은 맨 위 요약으로, 다른 언어 페이지는 한국어 페이지의 hreflang 으로 이어진다
-    g = "무료 웹 도구" if p.startswith("/tools/") else "날짜·공휴일" if p.startswith("/days/") else "생활 정보 글" if p.startswith("/blog/") else "앱"
+    g = "웹 서비스" if p.strip("/") in SVC else "무료 웹 도구" if p.startswith("/tools/") else "날짜·공휴일" if p.startswith("/days/") else "생활 정보 글" if p.startswith("/blog/") else "앱"
     groups[g].append((p, *meta(u)))
 
 home_t, home_d = meta(BASE + "/")
 out = [f"# Importants Studio", "", f"> {home_d}", "",
-       "아이폰 앱 소개, 설치 없이 쓰는 무료 웹 도구, 공휴일·명절·손없는날 날짜 페이지, 생활 정보 글이 있다. 모든 페이지는 한국어다.", ""]
+       "아이폰 앱 소개, 웹 서비스 소개, 설치 없이 쓰는 무료 웹 도구, 공휴일·명절·손없는날 날짜 페이지, 생활 정보 글이 있다. 모든 페이지는 한국어다.", ""]
 for g, rows in groups.items():
     if not rows:
         continue
