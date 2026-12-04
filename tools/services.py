@@ -7,6 +7,9 @@ SVC_JS = "{const hb=document.querySelector('.svcbtn'),nb=document.querySelector(
 def svc_btn(sl, s, at, cls="main"):
     return f'<a class="btn {cls} svcbtn" data-slug="{sl}" data-at="{at}" href="{e(s["url"])}?from=importants-app" rel="noopener">{e(s["btn"])} →</a>'
 
+def laptop(src, alt=""):  # 맥북 목업(판 카드 #716, 대표님: 웹페이지를 지원하는 기기는 맥북 목업도) — 화면은 실제 PC 캡처
+    return f'<div class="mac"><div class="scr"><img src="{src}" alt="{e(alt)}" loading="lazy"></div><div class="base"></div></div>'
+
 def svc_word(s):  # 서비스 사이트 맨 위 글자 로고처럼: 이름 뒤 반을 강조색으로(티켓파이터 → 티켓 + 파이터)
     n = s["name"]; h = len(n) // 2
     return f'<span class="sw">{e(n[:h])}<em>{e(n[h:])}</em></span>'
@@ -15,15 +18,19 @@ for sl, s in SVC.items():
     d = os.path.join(OUT, sl); os.makedirs(d, exist_ok=True)
     need = set(s["hero"]) | {x for sc in s["scenes"] for x in sc["shots"]}
     S = {k: save(f"raw/{sl}/{k}.png", f"{d}/{k}.webp", 900) for k in need}
+    for k in ({s.get("hero_pc")} | {sc.get("pc") for sc in s["scenes"]}) - {None}:
+        S["pc:" + k] = save(f"raw/{sl}/pc/{k}.png", f"{d}/pc-{k}.webp", 1600)
     s["_shots"] = S
     bg, fg, ac = s["tone"]
     feats = "".join(
         f'<section class="feat{" rev" if i % 2 else ""}"><div class="in"><div class="tx r"><span class="k">{e(sc["kicker"])}</span><h3>{br(sc["title"])}</h3><p>{e(sc["body"])}</p></div>'
-        f'<div class="vis{" two" if len(sc["shots"]) > 1 else ""} r d1">{"".join(phone(S[x], sc["kicker"]) for x in sc["shots"])}</div></div></section>'
+        + (f'<div class="vis pcv r d1">{laptop(S["pc:" + sc["pc"]], sc["kicker"])}{"".join(phone(S[x], sc["kicker"]) for x in sc["shots"])}</div></div></section>' if sc.get("pc") else
+         f'<div class="vis{" two" if len(sc["shots"]) > 1 else ""} r d1">{"".join(phone(S[x], sc["kicker"]) for x in sc["shots"])}</div></div></section>')
         for i, sc in enumerate(s["scenes"]))
     body = (f'<header class="hero"><div class="in r">{svc_word(s)}<h1>{br(s["hero_title"])}</h1><p>{e(s["hero_sub"])}</p>{svc_btn(sl, s, "hero")}</div>'
-            f'<div class="stage r d1">{"".join(phone(S[x], s["name"]) for x in s["hero"])}</div></header>'
-            f'{feats}'
+            + (f'<div class="stage pcs r d1">{laptop(S["pc:" + s["hero_pc"]], s["name"])}{"".join(phone(S[x], s["name"]) for x in s["hero"])}</div></header>' if s.get("hero_pc") else
+             f'<div class="stage r d1">{"".join(phone(S[x], s["name"]) for x in s["hero"])}</div></header>')
+            + f'{feats}'
             f'<section class="end r">{svc_word(s)}<h2>{br(s["cta"])}</h2>{svc_btn(sl, s, "end")}</section>')
     gh, gld = guide(sl)
     if gh: body = body.replace('<section class="end', gh + '<section class="end', 1)
@@ -34,7 +41,10 @@ for sl, s in SVC.items():
 .feat{{padding:clamp(72px,10vw,120px) 0;border-top:1px solid color-mix(in srgb,{fg} 8%,transparent)}}.feat .in{{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}}.feat.rev .tx{{order:2}}.feat .vis{{display:flex;justify-content:center}}.feat .phone{{--w:clamp(220px,min(22vw,38vh),280px)}}.feat .vis.two{{gap:24px;align-items:flex-start}}.feat .vis.two .phone{{--w:clamp(190px,min(18vw,33vh),240px)}}.feat .vis.two .phone:last-child{{margin-top:64px}}
 .feat .k{{color:{ac};font-weight:700}}.feat h3{{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;line-height:1.18;margin:14px 0 18px;font-weight:800}}.feat p{{font-size:18px;opacity:.7;line-height:1.7;margin:0;max-width:430px}}
 .end{{padding:120px 24px;text-align:center;background:{s.get("card_bg", bg)}}}.end h2{{font-size:clamp(30px,4.6vw,52px);letter-spacing:-.05em;margin:18px 0 30px;font-weight:800;line-height:1.2}}
-@media(max-width:900px){{.feat .in{{grid-template-columns:minmax(0,1fr);gap:40px}}.feat.rev .tx{{order:0}}.stage{{height:340px;gap:14px;margin-top:20px}}.stage .phone{{--w:175px}}.stage .phone:first-child{{--w:150px;margin-top:60px}}.feat .vis.two{{gap:14px}}.feat .vis.two .phone{{--w:min(150px,41vw)}}.feat .vis.two .phone:last-child{{margin-top:40px}}.feat .phone{{--w:200px}}}}""" + (GUIDE_CSS if gh else "")
+.mac{{position:relative;width:var(--lw,760px);max-width:100%}}.mac .scr{{background:#0b0b0d;border-radius:calc(var(--lw,760px)*.026) calc(var(--lw,760px)*.026) 0 0;padding:calc(var(--lw,760px)*.022) calc(var(--lw,760px)*.022) calc(var(--lw,760px)*.03);box-shadow:0 30px 80px rgba(17,24,39,.18)}}.mac .scr img{{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:4px}}.mac .base{{height:calc(var(--lw,760px)*.034);margin:0 -6.5%;background:#d5d7dc;border-radius:0 0 calc(var(--lw,760px)*.03) calc(var(--lw,760px)*.03);position:relative;box-shadow:0 18px 30px rgba(17,24,39,.12)}}.mac .base:before{{content:"";position:absolute;left:50%;top:0;width:16%;height:38%;transform:translateX(-50%);background:#b9bcc3;border-radius:0 0 8px 8px}}
+.stage.pcs{{position:relative;display:block;height:auto;overflow:visible;padding:56px 0 clamp(40px,6vw,80px);max-width:calc(var(--lw) * 1.13 + 40px);margin:0 auto;--lw:min(820px,calc(100vw - 2*clamp(20px,5vw,56px) - 60px))}}.stage.pcs .mac{{margin:0 auto}}.stage.pcs .phone{{position:absolute;right:0;bottom:clamp(14px,3vw,40px);--w:clamp(100px,14vw,190px);margin:0}}
+.feat .vis.pcv{{position:relative;display:block;padding:0 0 30px;--lw:480px}}.feat .vis.pcv .mac{{width:88%}}.feat .vis.pcv .phone{{position:absolute;right:0;bottom:0;--w:clamp(110px,12vw,170px)}}
+@media(max-width:900px){{.feat .in{{grid-template-columns:minmax(0,1fr);gap:40px}}.feat.rev .tx{{order:0}}.stage{{height:340px;gap:14px;margin-top:20px}}.stage .phone{{--w:175px}}.stage .phone:first-child{{--w:150px;margin-top:60px}}.feat .vis.two{{gap:14px}}.feat .vis.two .phone{{--w:min(150px,41vw)}}.feat .vis.two .phone:last-child{{margin-top:40px}}.feat .phone{{--w:200px}}.feat .vis.pcv .mac{{width:78%;margin-left:7%}}.feat .vis.pcv .phone{{--w:118px}}}}""" + (GUIDE_CSS if gh else "")
     og_image(f"{d}/og.png", bg, fg, ac, [], s["name"], s["seo"]["title"].split(" - ")[-1], f"raw/{sl}/{s['hero'][0]}.png")
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": s["name"], "url": s["url"], "applicationCategory": "EntertainmentApplication", "operatingSystem": "Web",
           "description": s["seo"]["description"], "keywords": ", ".join(s["seo"]["keywords"]), "screenshot": [f"{BASE}/{sl}/{S[h]}" for h in s["hero"]],
