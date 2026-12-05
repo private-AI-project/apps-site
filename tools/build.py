@@ -378,7 +378,7 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .hero h1{font-size:clamp(40px,5.4vw,76px);line-height:1.1;letter-spacing:-.05em;font-weight:800;margin:22px 0 18px}.hero p{font-size:clamp(17px,1.4vw,20px);line-height:1.6;color:#5B6478;margin:0 auto 30px;max-width:560px}
 .btn.main{background:#315DFE;color:#fff}.hero .stage{display:flex;justify-content:center;gap:clamp(16px,2.4vw,32px);margin-top:clamp(0px,2vh,24px);padding-top:48px;height:clamp(408px,calc(46vh + 48px),518px);overflow:hidden}.hero .stage .phone{--w:clamp(230px,22vw,290px)}.hero .stage .phone:first-child{--w:clamp(200px,19vw,250px);margin-top:70px}
 .hero .stage{position:relative}.fx .ft{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:#E5484D;border-radius:6px;padding:4px 6px;margin-right:8px;vertical-align:1px}.fx .ft.j{background:#315DFE}.fx .ft.h{background:#2BA37A}.scan{position:absolute;left:6%;right:6%;height:3px;top:6%;border-radius:2px;background:linear-gradient(90deg,transparent,#7EA0FF,transparent);box-shadow:0 0 22px 6px rgba(49,93,254,.45);animation:scan 3.4s ease-in-out infinite}@keyframes scan{0%{top:6%;opacity:0}12%,88%{opacity:1}100%{top:94%;opacity:0}}@media(max-width:700px){.hero .stage .fx:nth-of-type(3){display:none}.hero .stage .fx:nth-of-type(1){left:2%!important;top:0!important}.hero .stage .fx:nth-of-type(2){right:2%!important;top:auto!important;bottom:8px}}.tool:hover svg{animation:tb .5s}@keyframes tb{40%{transform:translateY(-6px) rotate(-6deg)}}.size{padding:clamp(80px,11vw,140px) 0;background:#0F1424;color:#fff}.size .in{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}.size h2{font-size:clamp(32px,4.6vw,54px);letter-spacing:-.05em;line-height:1.15;margin:0 0 40px;font-weight:800}
-.num{font-size:clamp(64px,10vw,124px);font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#7EA0FF;line-height:1}.num small{font-size:.4em;color:#9AA4BA;margin-left:6px}
+.num{font-size:clamp(64px,10vw,124px);font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#7EA0FF;line-height:1}.num .u{font-size:.3em;margin-left:10px;letter-spacing:0}.num small{font-size:.4em;color:#9AA4BA;margin-left:6px}
 .bars{margin-top:34px;display:grid;gap:14px}.bar{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:center;font-size:15px;color:#9AA4BA}.bar i{display:block;height:16px;border-radius:8px;background:#2A3350;position:relative;overflow:hidden}
 .bar i:after{content:"";position:absolute;inset:0;width:var(--p);background:var(--c);border-radius:8px;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}.size:not(.go) .bar.after i:after{width:100%}
 .size .vis{display:flex;gap:24px;justify-content:center;align-items:flex-start}.size .phone{--w:clamp(200px,min(19vw,34vh),250px)}.size .phone:last-child{margin-top:64px}
@@ -393,21 +393,21 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 OK2 = {"forms": ("resume", "이력서 미리보기"), "video": ("audio", "소리 뽑기 결과")}  # 구간에 두 번째 폰
 feats = "".join(f"""<section class="feat{' rev' if i % 2 else ''}"><div class="in"><div class="tx r"><span class="k">{e(sc[k]['kicker'])}</span><h3>{br(sc[k]['title'])}</h3><p>{e(sc[k]['body'])}</p></div><div class="vis{' two' if k in OK2 else ''} r d1">{phone(S[k], sc[k]['kicker'])}{phone(S[OK2[k][0]], OK2[k][1]) if k in OK2 else ''}</div></div></section>""" for i, k in enumerate(["stamp", "forms", "fill", "video", "watermark", "lock", "scan", "redact"]))
 body = f"""<header class="hero"><div class="in r"><span class="chip"><img src="icon.png" alt="">{e(a['ko_name'])}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a)}</div>
-<div class="stage fade r d1"><span class="fx" style="left:12%;top:22%"><b class="ft">PDF</b>3.2MB → 480KB</span><span class="fx" style="right:11%;top:14%;animation-delay:-1.6s"><b class="ft j">JPG</b>4.1MB</span><span class="fx" style="right:16%;top:52%;animation-delay:-3s"><b class="ft h">HEIC</b>→ JPG</span>{phone(S['library'],'보관함')}<div class="phone"><img src="{S['home']}" alt="홈" loading="lazy"><i class="scan"></i></div></div></header>
-<section class="size" id="size"><div class="in"><div class="r"><h2>{e(C['OK_COMPARE_T'])}</h2><div class="num"><span id="kb">3,200</span></div>
-<div class="bars"><div class="bar"><span>{e(C['OK_BEFORE'])}</span><i style="--p:100%;--c:#5B6478"></i></div><div class="bar after"><span>{e(C['OK_AFTER'])}</span><i style="--p:15%;--c:#7EA0FF"></i></div></div></div>
+<div class="stage fade r d1"><span class="fx" style="left:12%;top:22%"><b class="ft">PDF</b>1.1MB → 279KB</span><span class="fx" style="right:11%;top:14%;animation-delay:-1.6s"><b class="ft j">JPG</b>4.1MB</span><span class="fx" style="right:16%;top:52%;animation-delay:-3s"><b class="ft h">HEIC</b>→ JPG</span>{phone(S['library'],'보관함')}<div class="phone"><img src="{S['home']}" alt="홈" loading="lazy"><i class="scan"></i></div></div></header>
+<section class="size" id="size"><div class="in"><div class="r"><h2>{e(C['OK_COMPARE_T'])}</h2><div class="num"><span id="kb">1,100</span><small class="u">KB</small></div>
+<div class="bars"><div class="bar"><span>{e(C['OK_BEFORE'])}</span><i style="--p:100%;--c:#5B6478"></i></div><div class="bar after"><span>{e(C['OK_AFTER'])}</span><i style="--p:25%;--c:#7EA0FF"></i></div></div></div>
 <div class="vis r d1">{phone(S['compress'],'용량 줄이기 결과')}{phone(S['compare'],'화질 비교')}</div></div></section>
 <section class="tools"><div class="in"><h2 class="r">{e(C['OK_TOOLS_T'])}</h2><div class="grid">{tiles}</div></div></section>
 {feats}
 <section class="end r" style="background:linear-gradient(rgba(245,247,251,.8),rgba(245,247,251,.9)),url({a['mood']}) center/cover"><img src="icon.png" alt=""><h2>{e(m['cta'])}</h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>"""
 js = """const sz=document.getElementById('size'),kb=document.getElementById('kb');new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();sz.classList.add('go');const t0=performance.now();
-const f=t=>{const p=Math.min(1,(t-t0)/1600),v=Math.round(3200-(3200-480)*(1-Math.pow(1-p,3)));kb.textContent=v.toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.4}).observe(sz);"""
+const f=t=>{const p=Math.min(1,(t-t0)/1600),v=Math.round(1100-(1100-279)*(1-Math.pow(1-p,3)));kb.textContent=v.toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.4}).observe(sz);"""
 write(a, css, body, js)
 
 # ───────────────────────── 맺음: 에디토리얼형 ─────────────────────────
 a = A["maejeum"]; m = a["m"]; S = a["shots"]
 steps = [("MJ_S1", "web"), ("MJ_S2", "money"), ("MJ_S3", "settle"), ("MJ_S4", None), ("MJ_S5", "tasks"), ("MJ_S6", None)]
-tl = "".join(f"""<li class="r"><div class="when">{e(C[k])}</div><div class="what"><p>{e(C[k + '_B'])}</p>{phone(S[s], C[k]) if s else ''}</div></li>""" for k, s in steps)
+tl = "".join(f"""<li class="r"><div class="when">{e(C[k])}</div><div class="what"><p>{e(C[k + '_B'])}</p>{phone(S[s], C[k], "wb" if s == "web" else "") if s else ''}</div></li>""" for k, s in steps)
 css = """@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');""" + PRETENDARD + """
 body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#F7F5F0;color:#2B2B2D}nav{background:rgba(247,245,240,.88)}.serif{font-family:"Nanum Myeongjo",serif}
 .r{transform:translateY(14px);transition-duration:1.3s}
@@ -420,7 +420,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#F7F5F0;
 .tl{padding:clamp(88px,11vw,140px) 0 clamp(56px,7vw,90px)}.tl h2{font-family:"Nanum Myeongjo",serif;font-weight:800;text-align:center;font-size:clamp(30px,4.4vw,48px);margin:0 0 90px}
 .tl ol{list-style:none;margin:0 auto;padding:0;max-width:860px;position:relative}.tl ol:before{content:"";position:absolute;left:170px;top:8px;bottom:8px;width:1px;background:#CFC8BA}
 .tl li{display:grid;grid-template-columns:170px 1fr;gap:56px;margin-bottom:clamp(56px,7vw,96px);position:relative}.tl li:before{content:"";position:absolute;left:165px;top:10px;width:11px;height:11px;border-radius:6px;background:#4A5C52;box-shadow:0 0 0 7px #F7F5F0}
-.tl .when{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:22px;text-align:right;padding-right:10px;color:#4A5C52;padding-top:2px}.tl .what{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,5vw,64px);align-items:start}.tl .what p{font-size:clamp(17px,1.4vw,19px);line-height:1.85;margin:0;color:#3C3B3A;max-width:380px}.tl .phone{--w:clamp(200px,17vw,230px);box-shadow:0 20px 50px rgba(60,55,45,.16)}
+.tl .when{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:22px;text-align:right;padding-right:10px;color:#4A5C52;padding-top:2px}.tl .what{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,5vw,64px);align-items:start}.tl .what p{font-size:clamp(17px,1.4vw,19px);line-height:1.85;margin:0;color:#3C3B3A;max-width:380px}.tl .phone{--w:clamp(200px,17vw,230px);box-shadow:0 20px 50px rgba(60,55,45,.16)}.tl .phone.wb img{object-fit:contain;object-position:top;background:#fff}
 .why{padding:100px 0;background:#EFECE5}.why .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:50px}.why h4{font-family:"Nanum Myeongjo",serif;font-size:22px;font-weight:800;margin:0 0 14px;color:#4A5C52}.why p{margin:0;line-height:1.8;color:#5D5A55}
 .end{padding:130px 24px;text-align:center}.end img{width:80px;height:80px;border-radius:20px;margin:0 auto 30px}.end h2{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(28px,4vw,44px);margin:0 0 34px}.end small{display:block;margin-top:20px;color:#8E887D}.end small a{text-decoration:underline}
 @media(max-width:820px){.tl .what{grid-template-columns:1fr}.tl .what p{margin-bottom:24px}.tl ol:before,.tl ol:after{left:8px}.tl li{grid-template-columns:1fr;gap:12px;padding-left:36px}.tl li:before{left:3px}.tl .when{text-align:left}.why .grid,.stats{grid-template-columns:1fr}.stats div+div{border-left:0;border-top:1px solid #DDD7CB}.stats div{padding:34px 20px}.hero .stage{gap:14px;height:400px}.hero .stage .phone{--w:165px}.hero .stage .phone:first-child{margin-top:44px}.tl .phone{--w:210px}}"""
@@ -736,7 +736,7 @@ if not OLD:
 
 # ───────────────────────── 일한만큼 받자: 장부형 ─────────────────────────
 a = A["fairlypaid"]; m = a["m"]; S = a["shots"]; sc = {x["screen"]: x for x in m["scenes"]}
-LEDGER = [("일한 돈", "100시간 30분", 1044450), ("주휴수당", "3주", 92880), ("추가 및 공제 내역", "", -70000), ("뗀 돈", "", -24480)]   # 앱 견본(11월)과 같은 숫자
+LEDGER = [("일한 돈", "105시간 30분", 1096050), ("주휴수당", "4주", 123840), ("추가 및 공제 내역", "", -70000), ("뗀 돈", "", -27200)]   # 앱 견본(11월)과 같은 숫자
 ledger = "".join(f'<li style="--i:{i}"><span>{e(n)}<small>{e(s_)}</small></span><b class="{"mn" if v < 0 else ""}">{"+" if v > 0 else "-"}{abs(v):,}</b></li>' for i, (n, s_, v) in enumerate(LEDGER))
 def fp_title(t): x = t.split("/"); return f"<em>{e(x[0].strip())}</em><br>" + "<br>".join(e(y.strip()) for y in x[1:])
 css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#F3F4F6;color:#101114}nav{background:rgba(243,244,246,.86)}
@@ -783,9 +783,9 @@ em{font-style:normal;background:linear-gradient(transparent 56%,#D3F55A 56%,#D3F
 @media(max-width:900px){.hero .in,.calc .in,.feat .in{grid-template-columns:minmax(0,1fr)}.hero .tx{padding-bottom:0}.hero .vis{height:740px;margin-top:20px}.hero .vis .phone{--w:210px;left:4%}.hero .vis .phone.p2{--w:180px;top:70px}.lg{left:auto;right:2%;top:410px;bottom:auto;width:300px}.lg .amt{font-size:30px}.feat.rev .tx{order:0}.stats,.why .grid{grid-template-columns:1fr}.feat .phone{--w:240px}}"""
 mins = "".join(f"<span>{x:02d}</span>" for x in [52, 54, 56, 58, 0])   # 다이얼이 돌아 10:00에 멈춤
 FX = {"home_scrolled": '<div class="fx hol"><small>주휴수당</small><span class="ck">✓</span><span class="big">+30,960원</span></div>',
-      "clock": '<div class="fx run"><small><span class="dot"></span>근무 중</small><span class="big"><span id="earn">23,220</span>원</span></div>',
+      "clock": '<div class="fx run"><small><span class="dot"></span>근무 중</small><span class="big"><span id="earn">23,625</span>원</span></div>',
       "input": f'<div class="fx dial"><small>출근</small><span class="big"><span class="roll"><i style="--n:1"><span>09</span><span>10</span></i></span>:<span class="roll"><i style="--n:4">{mins}</i></span></span></div>',
-      "pay": '<div class="fx calc2"><small>기본급</small>100시간 30분 × 10,320원<span class="eq">= 1,037,160원</span></div>',
+      "pay": '<div class="fx calc2"><small>기본급</small>105시간 30분<span class="eq">= 1,096,050원</span></div>',
       # 1.3.0(판 카드 #149): 퇴직금 = 숫자 세기(앱 시연 값 1,020,607원), 하는 일 고르기 = 선택이 차례로 바뀜(앱 묶음 이름)
       "severance": '<div class="fx sev"><small>예상 퇴직금</small><span class="big"><span id="sevn" data-to="1020607">0</span>원</span></div>',
       "flow": '<div class="fx job"><small>어떤 일을 하세요?</small><span>매장 알바</span><span>월급 직원</span><span>배달·대리</span></div>'}
@@ -802,7 +802,7 @@ body = f"""<header class="hero"><div class="in"><div class="tx r"><span class="c
 <section class="end r"><img src="icon.png" alt=""><h2><span class="ul">{e(m['cta'])}</span></h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>"""
 NEED = json.dumps(C["FP_CALC_NEED"], ensure_ascii=False)
 js = """const lg=document.getElementById('lg'),lga=document.getElementById('lga');new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();lg.classList.add('on');
-const to=1042850,t0=performance.now()+(matchMedia('(prefers-reduced-motion: reduce)').matches?-9e9:400),f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1500));lga.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.2}).observe(lg);
+const to=1122690,t0=performance.now()+(matchMedia('(prefers-reduced-motion: reduce)').matches?-9e9:400),f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1500));lga.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.2}).observe(lg);
 const cw=document.getElementById('cw'),ch=document.getElementById('ch'),chv=document.getElementById('chv'),cr=document.getElementById('cr'),cn=document.getElementById('cn'),NEED=""" + NEED + """;
 let calc=()=>{const w=+(cw.value.replace(/[^0-9]/g,''))||0,h=+ch.value;chv.textContent=h;const hol=x=>Math.round(Math.min(8,Math.min(40,x)/5)*w);
 cr.textContent=(h>=15?hol(h):0).toLocaleString();cn.textContent=h<15?NEED.replace('{h}',15-h).replace('{w}',hol(15).toLocaleString()):''};
@@ -811,7 +811,7 @@ const res=document.querySelector('.res');let last=-1;const calc0=calc;calc=()=>{
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();if(RM){calc();return}ch.value=0;calc();let h=0;const st=setInterval(()=>{if(!demo){clearInterval(st);return}h+=1;ch.value=h;calc();if(h>=20)clearInterval(st)},70)},{threshold:.5}).observe(document.getElementById('calc'));
 const sevn=document.getElementById('sevn');new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting)return;ob.disconnect();const to=+sevn.dataset.to;if(RM){sevn.textContent=to.toLocaleString();return}const t0=performance.now()+700,f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1400));sevn.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.4}).observe(sevn);
-const earn=document.getElementById('earn');let ev=23220;if(!RM)setInterval(()=>{ev+=3;earn.textContent=ev.toLocaleString()},1050);calc();"""
+const earn=document.getElementById('earn');let ev=23625;if(!RM)setInterval(()=>{ev+=3;earn.textContent=ev.toLocaleString()},1050);calc();"""
 write(a, css, body, js)
 
 # ───────────────────────── 로아리: 밤하늘 모빌형 ─────────────────────────
