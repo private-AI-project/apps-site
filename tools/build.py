@@ -35,6 +35,24 @@ def save(src, dst, width, fmt="WEBP"):
     if im.width > width: im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     (im.save(dst, fmt, quality=88, method=6) if fmt == "WEBP" else im.save(dst, fmt)); return os.path.basename(dst)
 
+# Google Play(판 카드 #740): 판 apps.json 의 '<앱>-android' 항목 play 패키지. Play 공개 페이지가 열릴 때(=프로덕션 출시)만 버튼을 보인다.
+# 미리보기: PLAY_FORCE=all 또는 PLAY_FORCE=floorlog,reckoner
+def _play_map():
+    try: B = json.load(open(os.path.expanduser("~/blog-automation/scripts/apps.json")))
+    except Exception: return {}
+    B = B if isinstance(B, list) else B.get("apps", B)
+    B = B if isinstance(B, list) else list(B.values())
+    return {b.get("of"): b["play"] for b in B if b.get("play") and b.get("of")}
+PLAY_PKG, PLAY_FORCE = _play_map(), set(filter(None, os.environ.get("PLAY_FORCE", "").split(",")))
+def play_url(slug):
+    pkg = PLAY_PKG.get(slug) or PLAY_PKG.get({"fairlypaid": "fairly-paid"}.get(slug, ""))
+    if not pkg: return ""
+    u = f"https://play.google.com/store/apps/details?id={pkg}"
+    if "all" in PLAY_FORCE or slug in PLAY_FORCE: return u
+    try:
+        urllib.request.urlopen(urllib.request.Request(u + "&hl=ko", headers={"User-Agent": "Mozilla/5.0"}), timeout=20); return u
+    except Exception: return ""
+
 STORE_LK = {}   # 스토어 버전·고친 날·개발자 페이지(판 카드 #617 11번) — 아래 아이콘 받는 조회에서 같이 적는다. 별점은 화면에 안 보여서 넣지 않는다(#100)
 
 apps = []
@@ -55,8 +73,9 @@ for a in APPS:
     need = set(x["screen"] for x in m["scenes"]) | set(a["hero"]) | set(a.get("extra_shots", []))
     shots = {s: save(os.path.join(a["raw_dir"], s + ".png"), f"{d}/{s}.webp", 1600 if Image.open(os.path.join(a["raw_dir"], s + ".png")).width > Image.open(os.path.join(a["raw_dir"], s + ".png")).height else 900) for s in need}
     mood = save(f"raw/ai/{a['slug']}.png", f"{d}/mood.webp", 1600) if os.path.exists(f"raw/ai/{a['slug']}.png") else ""  # AI 분위기 이미지(tools/gen_images.py)
-    apps.append({**a, "m": m, "store": store, "shots": shots, "mood": mood, "rating": rating, "seo": SEO[a["slug"]]})
+    apps.append({**a, "play": play_url(a["slug"]) if a["released"] else "", "m": m, "store": store, "shots": shots, "mood": mood, "rating": rating, "seo": SEO[a["slug"]]})
 A = {a["slug"]: a for a in apps}
+shutil.copytree("raw/badges", f"{OUT}/badges")
 SAME_AS = [x for x in (next((v["dev"] for v in STORE_LK.values() if v["dev"]), ""), "https://x.com/importants_kr") if x]
 # 다국어(2026-11-28, 판 카드 #495): 다른 언어 페이지는 /<언어>/<앱>/, 문구는 tools/marketing_<언어>.json(세션이 번역, 사장님 확인).
 # 앱이 지원하는 언어를 모두 낸다. 번역이 있는 앱만 위쪽 메뉴 오른쪽·맨 아래에 언어 고르기를 둔다(떠 있는 버튼은 두지 않음 — 레퍼런스 21곳 중 0곳).
@@ -104,7 +123,10 @@ def phone(src, alt="", cls="", style=""): return f'<div class="phone {cls}" styl
 def land(src, alt="", cls=""): return f'<div class="phone land {cls}"><img src="{src}" alt="{e(alt)}" loading="lazy"></div>'
 def store_btn(a, cls="main", lang="ko"):
     cc = CC[lang]; href = a["store"] if lang == "ko" else f"https://apps.apple.com/{cc}/app/id{a['id']}"
-    return f'<a class="btn {cls} storebtn" data-id="{a["id"]}" data-slug="{a["slug"]}" data-cc="{cc}" href="{e(href)}">{e(UI[lang]["BTN_STORE"])}</a>' if a["released"] else f'<span class="btn soon">{e(UI[lang]["SOON"])}</span>'
+    # 공식 스토어 배지(판 카드 #740, 대표님: 레퍼런스 참고 → 공식 배지 ㄱㄱ). Play 는 Play 에 공개된 앱만
+    ap = f'<a class="storebtn sb" data-id="{a["id"]}" data-slug="{a["slug"]}" data-cc="{cc}" href="{e(href)}"><img src="/badges/apple-{lang}.svg" alt="{e(UI[lang]["BTN_STORE"])}" width="150" height="50"></a>'
+    gp = f'<a class="storebtn sb sbg" data-slug="{a["slug"]}" data-st="google" data-play="{e(a["play"])}" href="{e(a["play"])}"><img src="/badges/play-{lang}.png" alt="{e(UI[lang]["BTN_PLAY"])}" width="168" height="50"></a>' if a.get("play") else ""
+    return f'<span class="stores">{ap}{gp}</span>' if a["released"] else f'<span class="btn soon">{e(UI[lang]["SOON"])}</span>'
 
 BASE_CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}.in{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
@@ -112,7 +134,7 @@ nav{position:sticky;top:0;z-index:30;backdrop-filter:saturate(180%) blur(18px);-
 .brand{display:inline-flex;align-items:center;gap:9px}.brand img{width:24px;height:24px;border-radius:6px}nav .in{display:flex;align-items:center;justify-content:space-between;height:62px}nav b{font-size:17px;letter-spacing:-.02em}nav .links{display:flex;gap:24px;font-size:15px;opacity:.75}
 .phone{position:relative;width:var(--w,280px);height:auto!important;align-self:flex-start;justify-self:center;aspect-ratio:1320/2868;border-radius:calc(var(--w,280px)*.16);background:#0b0b0d;padding:calc(var(--w,280px)*.034);box-shadow:0 30px 80px rgba(17,24,39,.22),0 8px 20px rgba(17,24,39,.10);flex:none}
 .phone img{width:100%;height:100%;object-fit:cover;border-radius:calc(var(--w,280px)*.13)}.phone.land{aspect-ratio:2868/1320;border-radius:calc(var(--w,280px)*.075);padding:calc(var(--w,280px)*.016)}.phone.land img{border-radius:calc(var(--w,280px)*.06)}.phone:before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);pointer-events:none}.photo{max-width:1088px;width:calc(100% - 2*clamp(20px,5vw,56px));margin:0 auto clamp(64px,8vw,110px);border-radius:clamp(24px,3vw,40px);overflow:hidden;aspect-ratio:21/9}.photo img{width:100%;height:100%;object-fit:cover}@media(max-width:700px){.photo{aspect-ratio:4/3}}.kw{display:flex;flex-wrap:wrap;gap:8px;padding-top:28px;padding-bottom:8px}.kw span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid currentColor;opacity:.45}.fx{position:absolute;z-index:3;font-weight:800;font-size:15px;line-height:1;padding:10px 15px;border-radius:999px;background:#fff;color:#1b1b1b;box-shadow:0 8px 22px rgba(0,0,0,.12);white-space:nowrap;animation:fxbob 4.6s ease-in-out infinite}@keyframes fxbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}@keyframes fxpop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.08)}100%{opacity:1;transform:none}}@media(max-width:640px){.fx{font-size:12px;padding:8px 11px}.hstats{display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px!important}.hstats b{font-size:16px!important}.hstats span{font-size:12px!important}}.fade{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 26px;border-radius:16px;font-weight:700;font-size:17px;transition:transform .15s;cursor:pointer;border:0;font-family:inherit}.btn:active{transform:scale(.96)}
+.stores{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;vertical-align:middle}.stores .sb{display:block;line-height:0;transition:transform .15s}.stores .sb:active{transform:scale(.96)}.stores .sb img{height:52px;width:auto;display:block}.stores .sb[hidden]{display:none}.btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 26px;border-radius:16px;font-weight:700;font-size:17px;transition:transform .15s;cursor:pointer;border:0;font-family:inherit}.btn:active{transform:scale(.96)}
 .btn.soon{background:rgba(0,0,0,.07);color:#6b7684;cursor:default}
 footer{padding:44px 0 60px;font-size:14px}footer .in{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}footer .in>span,footer .links{opacity:.6}footer .links{display:flex;gap:18px}.fam{position:relative;align-self:flex-start}.fam summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid rgba(127,127,127,.28);border-radius:12px;font-size:14px;font-weight:700;color:inherit;user-select:none}.fam summary::-webkit-details-marker{display:none}.fam summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.fam[open] summary::after{transform:translateY(2px) rotate(-135deg)}.fam ul{position:absolute;left:0;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;min-width:168px;background:#fff;color:#16181D;border-radius:14px;box-shadow:0 12px 36px -8px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.05);z-index:40}.fam li a{display:flex;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;opacity:1}.fam li a:hover{background:#F2F3F5}.fam li.sep{height:1px;margin:6px 8px;background:#ECEBE7}.fam ul{max-height:min(70vh,560px);overflow:auto}.fam li a[aria-current]{font-weight:800}.fam li a[aria-current]::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;align-self:center}
 .r{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}.r.on{opacity:1;transform:none}.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
@@ -124,7 +146,7 @@ PRETENDARD = "@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1
 AN = json.load(open("tools/analytics.json"))
 GA_HEAD = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={AN["ga"]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{AN["ga"]}");</script>' if AN.get("ga") else "")
 # 스토어 버튼: 어디서 왔는지(?from=tool-ladder 등, 없으면 apps-site)를 App Store 캠페인 ct로, pt가 있을 때만
-STORE_JS = "(()=>{const q=new URLSearchParams(location.search).get('from');if(q)try{sessionStorage.setItem('from',q)}catch(e){};let f=q;try{f=f||sessionStorage.getItem('from')}catch(e){};f=(f||'apps-site').replace(/[^a-z0-9-]/gi,'').slice(0,40);const PT=" + json.dumps(AN.get("pt","")) + ";document.querySelectorAll('.storebtn').forEach(b=>{if(PT)b.href=`https://apps.apple.com/${b.dataset.cc||'kr'}/app/apple-store/id${b.dataset.id}?pt=${PT}&ct=${f}&mt=8`;b.addEventListener('click',()=>{try{window.gtag&&gtag('event','store_click',{app:b.dataset.slug,from:f})}catch(e){}})})})();"
+STORE_JS = "(()=>{const q=new URLSearchParams(location.search).get('from');if(q)try{sessionStorage.setItem('from',q)}catch(e){};let f=q;try{f=f||sessionStorage.getItem('from')}catch(e){};f=(f||'apps-site').replace(/[^a-z0-9-]/gi,'').slice(0,40);const PT=" + json.dumps(AN.get("pt","")) + ";document.querySelectorAll('.storebtn').forEach(b=>{if(PT&&!b.classList.contains('sbg'))b.href=`https://apps.apple.com/${b.dataset.cc||'kr'}/app/apple-store/id${b.dataset.id}?pt=${PT}&ct=${f}&mt=8`;b.addEventListener('click',()=>{try{window.gtag&&gtag('event','store_click',{app:b.dataset.slug,from:f,store:b.dataset.st||'apple'})}catch(e){}})});const ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);document.querySelectorAll('.storebtn[data-play]').forEach(b=>{const pu=b.dataset.play+'&referrer='+encodeURIComponent('utm_source=importants-app&utm_campaign='+f);if(b.classList.contains('sbg')){b.href=pu;if(IOS)b.hidden=true;else if(AND){const ap=b.parentNode.querySelector('.sb:not(.sbg)');if(ap)ap.hidden=true}}else if(AND){b.href=pu;b.dataset.st='google'}})})();"
 VERIFY_META = (f'\n<meta name="google-site-verification" content="{e(VERIFY["google"])}">' if VERIFY.get("google") else "") + (f'\n<meta name="naver-site-verification" content="{e(VERIFY["naver"])}">' if VERIFY.get("naver") else "")
 if not OLD: VERIFY_META += '\n<meta name="google-adsense-account" content="ca-pub-8673949681156413">'  # 애드센스 사이트 소유 확인(광고 코드는 도구·글에만)
 if not OLD and VERIFY.get("naver_new"): VERIFY_META += f'\n<meta name="naver-site-verification" content="{e(VERIFY["naver_new"])}">'  # importants-app.com 네이버 소유 확인
@@ -220,7 +242,7 @@ def guide(sl):
 def write(a, css, body, js="", navcls="", lang="ko"):
     sl = a["slug"]; bg, fg, ac = TONE[sl]; alts = ALTS.get(sl)
     # 2026-11-29 판 #524(대표님: 다하고 pro도 빼줘) — 위쪽 메뉴에 늘 보이는 받기 버튼(레퍼런스 8곳 중 5곳). 글자·바탕은 그 페이지 글자색·바탕색을 뒤집어 어느 바탕에서도 보이게
-    cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}" href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang].get("NAV_GET") or UI[lang]["BTN_STORE"])}</a>') if a["released"] else ""
+    cta = (f'<a class="navget storebtn" style="--nb:{fg};--nf:{bg}" data-id="{a["id"]}" data-slug="{sl}" data-cc="{CC[lang]}"{(' data-play="' + e(a["play"]) + '"') if a.get("play") else ''} href="{e(a["store"] if lang == "ko" else "https://apps.apple.com/" + CC[lang] + "/app/id" + str(a["id"]))}">{e(UI[lang].get("NAV_GET") or UI[lang]["BTN_STORE"])}</a>') if a["released"] else ""
     css += NAVGET_CSS
     if cta: js = "{const hb=document.querySelector('.storebtn:not(.navget)'),nb=document.querySelector('nav');if(hb&&nb)new IntersectionObserver(([x])=>nb.classList.toggle('got',!x.isIntersecting&&x.boundingClientRect.top<0)).observe(hb)}" + js   # 맨 앞에: 페이지마다 붙는 다른 스크립트가 멈춰도 돌게
     # 같은 카드 — 스토어 검색 영상 한 편을 첫 화면 바로 아래에(레퍼런스 8곳 중 6곳). 영상 글자가 한국어라 한국어 페이지만. raw/<앱>/promo.mp4 가 있는 앱만
