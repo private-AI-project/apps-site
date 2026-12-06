@@ -290,11 +290,11 @@ GCOLS = [("당첨 뽑기", ["돌림판", "사다리타기", "제비뽑기", "동
          ("순위 정하기", ["경마 레이스", "주사위", "10초 멈추기", "구슬 룰렛", "반응속도 측정"]), ("AI와 카메라", ["AI 밸런스 게임", "AI 마음대로", "AI 법정", "얼굴 룰렛", "웃으면 탈락", "눈싸움"]),
          ("모임 도구", ["번호 추첨", "순서 정하기", "팀 나누기", "마니또 뽑기", "역할 뽑기", "경품 추첨", "연속 게임", "자리 배치"])]
 SEASON = datetime.date.today() <= datetime.date(2027, 1, 31)   # 연말 꼬리표는 1월까지만(대표님 방향)
-TILES = [("T1", "@ladder", "#FF7A3D", "#fff"), ("T2", "new-barrel", "#4F7CFF", "#fff"), ("T3", "tab3-rank-race", "#22B07D", "#fff"), ("T4", "tab4-tools-seats", "#8B5CF6", "#fff")]
-TRES = {"T1": "11-rig-result-winner"}
+TILES = [("T1", "ladder-to-result", "#FF7A3D", "#fff"), ("T2", "new-barrel", "#4F7CFF", "#fff"), ("T3", "tab3-rank-race", "#22B07D", "#fff"), ("T4", "tab4-tools-seats", "#8B5CF6", "#fff")]
+TRES = {}   # 녹화가 결과 화면까지 들어가서 옆 캡처는 뺌
 def lb_tv(v): return phone(lb_old(v[1:]), "사다리타기") if v.startswith("@") else lb_rec(v)   # 사다리타기 녹화가 오기 전까지 실제 캡처   # 결과 화면을 옆에 같이(대표님 12-07: 결과화면까지 보여줘야지)
 tiles = "".join(f'<div class="tile r{" d1" if i % 2 else ""}{" two" if t in TRES else ""}" style="background:{bg};color:{fg}"><h3>{e(LB[t + "_TAB"])}</h3><p>{e(LB[t + "_B"])}</p><div class="tp">{lb_tv(v)}{phone(lb_shot(TRES[t]), "결과 화면") if t in TRES else ""}</div></div>' for i, (t, v, bg, fg) in enumerate(TILES))
-STRIP = [("new-slot", "슬롯머신"), ("new-luckcup", "복불복 컵"), ("new-fortune", "포춘쿠키"), ("new-barrel", "해적 통"), ("new-rps", "가위바위보"), ("new-pinball", "핀볼 대결"), ("numbers-mixing", "번호 추첨"), ("team-split", "팀 나누기"), ("prize-draw", "경품 추첨")]
+STRIP = [("battle-royale-fight", "이름 배틀로얄"), ("new-slot", "슬롯머신"), ("new-luckcup", "복불복 컵"), ("new-fortune", "포춘쿠키"), ("new-barrel", "해적 통"), ("new-rps", "가위바위보"), ("new-pinball", "핀볼 대결"), ("numbers-mixing", "번호 추첨"), ("team-split", "팀 나누기"), ("prize-draw", "경품 추첨")]
 strip1 = "".join(f'<figure>{lb_rec(v)}<figcaption>{e(n)}{"<i>NEW</i>" if n in NEW else ""}</figcaption></figure>' for v, n in STRIP)
 WHYS = [("WHY1", "02-presets-list"), ("WHY2", "04-lobby-absent-guest"), ("WHY3", "06-records-stats")]
 whys = "".join(f'<div class="wt r d{i}"><h3>{e(LB[k])}</h3><p>{e(LB[k + "_B"])}</p>{phone(lb_shot(s), LB[k])}</div>' for i, (k, s) in enumerate(WHYS))
@@ -325,7 +325,7 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .pro{padding:clamp(80px,10vw,140px) 0}.pbox{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:center;background:#fff;border-radius:40px;padding:clamp(40px,5vw,72px) clamp(30px,5vw,72px) 0;overflow:hidden}
 .pro .k{display:inline-block;font-weight:900;font-size:14px;color:#fff;background:#FF7A3D;padding:6px 12px;border-radius:999px}.pro h2{font-size:clamp(30px,3.5vw,48px);word-break:keep-all;line-height:1.12;letter-spacing:-.05em;font-weight:900;margin:18px 0 16px}.pro .sub{font-size:17px;line-height:1.65;opacity:.72;margin:0 0 30px;max-width:480px}
 .pl{display:grid;gap:18px;padding-bottom:clamp(40px,5vw,72px)}.pl div{border-top:1px solid rgba(42,26,16,.12);padding-top:16px}.pl b{display:block;font-size:19px;letter-spacing:-.03em}.pl span{display:block;font-size:15px;opacity:.7;margin-top:4px}
-.pp{display:flex;justify-content:center;gap:clamp(12px,1.6vw,20px);align-self:end}.pbox .phone{--w:clamp(180px,17vw,236px);margin:0 0 -110px;box-shadow:0 30px 60px rgba(42,26,16,.18)}.pp .phone:first-child{margin-bottom:-60px}
+.pp{display:flex;justify-content:center;gap:clamp(12px,1.6vw,20px);align-self:end}.pbox .phone{--w:clamp(240px,23vw,300px);margin:0 0 -110px;box-shadow:0 30px 60px rgba(42,26,16,.18)}.pp .phone:first-child{margin-bottom:-60px}
 .rule{padding:clamp(40px,6vw,80px) 0 clamp(80px,10vw,130px);text-align:center}.rule .sh{margin-bottom:clamp(40px,5vw,60px)}
 .who{display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1000px;margin:0 auto}.w{padding:0 24px;border-left:1px solid rgba(42,26,16,.12)}.w:first-child{border-left:0}.w b{display:block;font-size:22px;letter-spacing:-.03em;margin-bottom:8px}.w span{font-size:15px;line-height:1.55;opacity:.7}
 .end{background:#FF7A3D;color:#fff;text-align:center;padding:clamp(64px,8vw,110px) 24px;border-radius:clamp(32px,4vw,48px);margin:0 auto 30px;max-width:1088px;width:calc(100% - 2*clamp(20px,5vw,56px))}.end img{width:96px;height:96px;border-radius:24px;margin:0 auto 24px;box-shadow:0 14px 30px rgba(0,0,0,.18)}
@@ -333,7 +333,7 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .mbar{display:none}
 @media(max-width:900px){.qr{display:none}.stage{height:min(500px,120vw)}.stage .phone{--w:min(250px,64vw)}.stage .plate{border-radius:28px 28px 0 0}
 .tiles,.wts{grid-template-columns:minmax(0,1fr)}.tile{height:auto;min-height:560px}.tile .tp{margin-top:32px}.tile .phone{--w:min(240px,62vw)}.tile.two .phone{--w:min(160px,40vw)}.wt{height:auto}.wt .phone{margin-top:28px;--w:min(220px,58vw)}.belt .phone{--w:150px}
-.pbox{grid-template-columns:minmax(0,1fr);padding-top:36px}.pl{padding-bottom:10px}.pbox .phone{--w:min(170px,42vw)}.who{grid-template-columns:1fr 1fr;gap:28px 0}.w:nth-child(3){border-left:0}
+.pbox{grid-template-columns:minmax(0,1fr);padding-top:36px}.pl{padding-bottom:10px}.pbox .phone{--w:min(240px,62vw)}.who{grid-template-columns:1fr 1fr;gap:28px 0}.w:nth-child(3){border-left:0}
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,248,241,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(42,26,16,.08);transform:translateY(110%);transition:transform .3s}.mbar.on{transform:none}.mbar .stores{width:100%}.mbar .btn{width:100%;height:52px}}"""
 body = f"""<header class="hero"><div class="in"><span class="chip r"><img src="icon.png" alt="">{e(a['ko_name'])}</span>{f'<span class="season r">{e(LB["SEASON"])}</span>' if SEASON else ''}<h1 class="r">{br(LB['H1'])}</h1><p class="lead r">{e(LB['LEAD'])}</p>
 <div class="get r">{store_btn(a)}<div class="qr"><img src="{QR}" alt="">{br(LB['QR'])}</div></div><p class="aw">{e(LB['AND'])} <a href="/tools/roulette/?from=lucky-bite">{e(LB['AND_R'])}</a> · <a href="/tools/ladder/?from=lucky-bite">{e(LB['AND_L'])}</a></p>
@@ -342,7 +342,7 @@ body = f"""<header class="hero"><div class="in"><span class="chip r"><img src="i
 <section class="games"><div class="sh r"><h2>{e(C['LB_GAMES_T'])}</h2></div><div class="belt">{strip1}{strip1.replace('<figure>', '<figure aria-hidden="true">')}</div><div class="in"><div class="gcols r">{"".join(f'<div><h3>{e(t)}</h3><ul>{"".join(f"<li>{e(g)}{chr(60)}i>NEW{chr(60)}/i></li>" if g in NEW else f"<li>{e(g)}</li>" for g in gs)}</ul></div>' for t, gs in GCOLS)}</div></div></section>
 <section class="why"><div class="in"><div class="sh r"><h2>{e(LB['WHY_T'])}</h2></div><div class="wts">{whys}</div></div></section>
 <section class="pro"><div class="in"><div class="pbox r"><div><span class="k">{e(LB['PRO_K'])}</span><h2>{br(LB['PRO_T'])}</h2><p class="sub">{e(LB['PRO_B'])}</p>
-<div class="pl"><div><b>{e(LB['FAIR'])}</b><span>{e(LB['FAIR_B'])}</span></div><div><b>{e(LB['SIZE'])}</b><span>{e(LB['SIZE_B'])}</span></div></div></div><div class="pp">{phone(lb_shot('10-rig-panel'), LB['PRO_T'].replace('/', ''))}{lb_rec('rig-wheel-to-winner')}</div></div></div></section>
+<div class="pl"><div><b>{e(LB['FAIR'])}</b><span>{e(LB['FAIR_B'])}</span></div><div><b>{e(LB['SIZE'])}</b><span>{e(LB['SIZE_B'])}</span></div></div></div><div class="pp">{lb_rec('rig-full-flow')}</div></div></div></section>
 <section class="rule"><div class="in"><div class="sh r"><h2>{br(LB['RULE_T'])}</h2><p>{e(LB['RULE_B'])}</p></div><div class="who">{WHO}</div></div></section>
 <section class="end r"><img src="icon.png" alt=""><h2>{e(LB['CTA'])}</h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>
 <div class="mbar">{store_btn(a)}</div>"""
