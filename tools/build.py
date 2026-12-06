@@ -285,9 +285,10 @@ def lb_old(name): return save(os.path.join(a["raw_dir"], name + ".png"), f"{D18}
 # 캡처 조각 덧대기 없이 폰을 통째로, 상황마다 단색 타일 하나+녹화 폰 하나(타일 아래로 잘림), 게임 가짓수는 흘러가는 폰 띠, 큰 제목·짧은 설명·넓은 여백.
 QR = save(f"{V18}/qr.png", f"{D18}/qr.png", 240, "PNG")
 NEW = {"핀볼 대결", "가위바위보", "해적 통", "복불복 컵", "포춘쿠키", "슬롯머신"}
-GAMES36 = ["돌림판", "사다리타기", "제비뽑기", "동전 던지기", "스크래치 복권", "인형뽑기", "번호 찜 추첨", "이름 배틀로얄", "이름 서바이벌", "야바위 컵", "다트", "복불복 컵", "포춘쿠키", "슬롯머신",
-           "경마 레이스", "주사위", "10초 멈추기", "구슬 룰렛", "반응속도 측정", "운명의 손가락", "악어 룰렛", "폭탄 돌리기", "풍선 터뜨리기", "번개 반응", "비밀 베팅", "라이어 게임", "해적 통", "가위바위보", "핀볼 대결",
-           "AI 밸런스 게임", "AI 마음대로", "AI 법정", "얼굴 룰렛", "웃으면 탈락", "눈싸움", "번호 추첨"]
+GCOLS = [("당첨 뽑기", ["돌림판", "사다리타기", "제비뽑기", "동전 던지기", "스크래치 복권", "인형뽑기", "번호 찜 추첨", "이름 배틀로얄", "이름 서바이벌", "야바위 컵", "다트", "복불복 컵", "포춘쿠키", "슬롯머신"]),
+         ("모여 뽑기", ["운명의 손가락", "악어 룰렛", "폭탄 돌리기", "풍선 터뜨리기", "번개 반응", "비밀 베팅", "라이어 게임", "해적 통", "가위바위보", "핀볼 대결"]),
+         ("순위 정하기", ["경마 레이스", "주사위", "10초 멈추기", "구슬 룰렛", "반응속도 측정"]), ("AI와 카메라", ["AI 밸런스 게임", "AI 마음대로", "AI 법정", "얼굴 룰렛", "웃으면 탈락", "눈싸움"]),
+         ("모임 도구", ["번호 추첨", "순서 정하기", "팀 나누기", "마니또 뽑기", "역할 뽑기", "경품 추첨", "연속 게임", "자리 배치"])]
 SEASON = datetime.date.today() <= datetime.date(2027, 1, 31)   # 연말 꼬리표는 1월까지만(대표님 방향)
 TILES = [("T1", "tab1-pick-battle-royale", "#FF7A3D", "#fff"), ("T2", "tab2-together-croc", "#4F7CFF", "#fff"), ("T3", "tab3-rank-race", "#22B07D", "#fff"), ("T4", "tab4-tools-seats", "#8B5CF6", "#fff")]
 tiles = "".join(f'<div class="tile r{" d1" if i % 2 else ""}" style="background:{bg};color:{fg}"><h3>{e(LB[t + "_TAB"])}</h3><p>{e(LB[t + "_B"])}</p>{lb_rec(v)}</div>' for i, (t, v, bg, fg) in enumerate(TILES))
@@ -300,13 +301,12 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .btn.main{background:#FF7A3D;color:#fff;box-shadow:0 10px 24px rgba(255,122,61,.28)}
 .sh{text-align:center;max-width:760px;margin:0 auto clamp(40px,5vw,64px)}.sh h2{font-size:clamp(34px,4.6vw,60px);line-height:1.12;letter-spacing:-.05em;font-weight:900;margin:0 0 16px}.sh p{font-size:clamp(16px,1.3vw,19px);line-height:1.6;opacity:.7;margin:0}
 .phone video{width:100%;height:100%;object-fit:cover;border-radius:calc(var(--w,280px)*.13);display:block;background:#FFF1E6}
-.hero{padding:clamp(48px,8vh,96px) 0 0;text-align:center;overflow:hidden}.chip{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1;background:#fff;padding:6px 16px 6px 6px;border-radius:16px;box-shadow:0 6px 18px rgba(255,122,61,.12)}.chip img{width:36px;height:36px;border-radius:10px}
+.hero{padding:clamp(48px,8vh,96px) 0 clamp(48px,6vw,80px);text-align:center;overflow:hidden}.chip{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16px;line-height:1;background:#fff;padding:6px 16px 6px 6px;border-radius:16px;box-shadow:0 6px 18px rgba(255,122,61,.12)}.chip img{width:36px;height:36px;border-radius:10px}
 .season{display:block;margin-top:14px;font-size:15px;font-weight:700;color:#C8501A}
 .hero h1{font-size:clamp(46px,7vw,104px);line-height:1.04;letter-spacing:-.055em;font-weight:900;margin:22px 0 22px}.hero .lead{font-size:clamp(17px,1.5vw,21px);line-height:1.6;opacity:.72;margin:0 auto 32px;max-width:520px}
 .get{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap}.qr{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.5;opacity:.75;text-align:left}.qr img{width:72px;height:72px;border-radius:10px;background:#fff;padding:5px}
 .aw{display:none;margin-top:16px;font-size:15px}.aw a{color:#C8501A;font-weight:700;text-decoration:underline}.is-and .aw{display:block}
-.trio{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(16px,3vw,48px);margin-top:clamp(48px,7vw,84px);height:clamp(420px,46vw,620px)}
-.trio .phone{--w:clamp(200px,20vw,290px);box-shadow:0 40px 80px rgba(42,26,16,.18)}.trio .phone.side{--w:clamp(160px,16vw,232px);margin-top:clamp(60px,7vw,110px);opacity:.96}.trio .phone.l{transform:rotate(-6deg)}.trio .phone.rr{transform:rotate(6deg)}
+.stage{position:relative;margin-top:clamp(56px,7vw,88px);height:clamp(440px,44vw,600px);overflow:hidden;display:flex;justify-content:center}.stage .plate{position:absolute;left:0;right:0;bottom:0;height:62%;background:#FF7A3D;border-radius:40px 40px 0 0}.stage .phone{position:relative;--w:clamp(250px,24vw,330px);box-shadow:0 40px 80px rgba(42,26,16,.28)}
 .sit{padding:clamp(80px,10vw,140px) 0 clamp(40px,5vw,60px)}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .tile{position:relative;border-radius:36px;padding:clamp(32px,4vw,48px) clamp(28px,3.6vw,44px) 0;height:clamp(560px,52vw,640px);overflow:hidden;display:flex;flex-direction:column}
 .tile h3{font-size:clamp(28px,2.8vw,38px);letter-spacing:-.045em;line-height:1.15;font-weight:900;margin:0 0 12px}.tile p{font-size:16px;line-height:1.6;opacity:.88;margin:0;max-width:420px}
@@ -314,11 +314,11 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .games{padding:clamp(60px,8vw,110px) 0 clamp(80px,10vw,130px);overflow:hidden}.games .sh{margin-bottom:clamp(32px,4vw,48px)}
 .belt{display:flex;gap:28px;width:max-content;animation:belt 60s linear infinite}.belt:hover{animation-play-state:paused}@keyframes belt{to{transform:translateX(-50%)}}
 .belt figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}.belt .phone{--w:200px}.belt figcaption{font-weight:800;font-size:16px}.belt i{font-style:normal;font-size:11px;font-weight:900;margin-left:6px;color:#fff;background:#FF7A3D;padding:2px 6px;border-radius:6px;vertical-align:2px}
-.names{max-width:900px;margin:clamp(36px,4vw,52px) auto 0;padding:0 24px;text-align:center;font-size:15px;line-height:2;opacity:.6}
+.gcols{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(56px,6vw,80px);padding-top:clamp(32px,4vw,44px);border-top:1px solid rgba(42,26,16,.12)}.gcols h3{font-size:14px;font-weight:800;color:#C8501A;margin:0 0 16px;letter-spacing:-.01em}.gcols ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}.gcols li{font-size:16px;font-weight:600;letter-spacing:-.02em}.gcols li i{font-style:normal;font-size:10.5px;font-weight:900;margin-left:6px;color:#fff;background:#FF7A3D;padding:2px 5px;border-radius:5px;vertical-align:2px}@media(max-width:900px){.gcols{grid-template-columns:1fr 1fr;gap:32px 20px}}
 .why{padding:clamp(80px,10vw,130px) 0;background:#FFF1E6}.wts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .wt{background:#fff;border-radius:32px;padding:34px 30px 0;height:clamp(520px,44vw,580px);overflow:hidden;display:flex;flex-direction:column}.wt h3{font-size:24px;letter-spacing:-.04em;margin:0 0 10px;font-weight:900}.wt p{margin:0;font-size:15.5px;line-height:1.6;opacity:.7}
 .wt .phone{--w:clamp(210px,19vw,250px);margin:auto auto -120px;box-shadow:0 24px 50px rgba(42,26,16,.14)}
-@keyframes lbf{0%,100%{translate:0 0}50%{translate:0 -12px}}@media(prefers-reduced-motion:no-preference){.wt .phone{animation:lbf 5s ease-in-out infinite}.wt.d1 .phone{animation-delay:1.2s}.wt.d2 .phone{animation-delay:2.4s}.trio .side{animation:lbf 6s ease-in-out infinite}.trio .rr{animation-delay:2s}}
+@keyframes lbf{0%,100%{translate:0 0}50%{translate:0 -12px}}@media(prefers-reduced-motion:no-preference){.wt .phone{animation:lbf 5s ease-in-out infinite}.wt.d1 .phone{animation-delay:1.2s}.wt.d2 .phone{animation-delay:2.4s}}
 @media(prefers-reduced-motion:reduce){.belt{animation:none;flex-wrap:wrap;width:auto;justify-content:center}}
 .pro{padding:clamp(80px,10vw,140px) 0}.pbox{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:center;background:#fff;border-radius:40px;padding:clamp(40px,5vw,72px) clamp(30px,5vw,72px) 0;overflow:hidden}
 .pro .k{display:inline-block;font-weight:900;font-size:14px;color:#fff;background:#FF7A3D;padding:6px 12px;border-radius:999px}.pro h2{font-size:clamp(30px,3.5vw,48px);word-break:keep-all;line-height:1.12;letter-spacing:-.05em;font-weight:900;margin:18px 0 16px}.pro .sub{font-size:17px;line-height:1.65;opacity:.72;margin:0 0 30px;max-width:480px}
@@ -329,15 +329,15 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .end{background:#FF7A3D;color:#fff;text-align:center;padding:clamp(64px,8vw,110px) 24px;border-radius:clamp(32px,4vw,48px);margin:0 auto 30px;max-width:1088px;width:calc(100% - 2*clamp(20px,5vw,56px))}.end img{width:96px;height:96px;border-radius:24px;margin:0 auto 24px;box-shadow:0 14px 30px rgba(0,0,0,.18)}
 .end h2{font-size:clamp(30px,4.4vw,54px);letter-spacing:-.05em;font-weight:900;margin:0 0 30px}.end .btn.main{background:#fff;color:#FF7A3D;box-shadow:none}.end small{display:block;margin-top:20px;opacity:.85}.end small a{text-decoration:underline}
 .mbar{display:none}
-@media(max-width:900px){.qr{display:none}.trio{height:auto;gap:10px;margin-left:-40px;margin-right:-40px}.trio .phone{--w:min(220px,52vw)}.trio .phone.side{--w:min(150px,34vw);margin-top:60px}
+@media(max-width:900px){.qr{display:none}.stage{height:min(500px,120vw)}.stage .phone{--w:min(250px,64vw)}.stage .plate{border-radius:28px 28px 0 0}
 .tiles,.wts{grid-template-columns:minmax(0,1fr)}.tile{height:auto;min-height:560px}.tile .phone{margin-top:32px;--w:min(240px,62vw)}.wt{height:auto}.wt .phone{margin-top:28px;--w:min(220px,58vw)}.belt .phone{--w:150px}
 .pbox{grid-template-columns:minmax(0,1fr);padding-top:36px}.pl{padding-bottom:10px}.pbox .phone{--w:min(240px,62vw)}.who{grid-template-columns:1fr 1fr;gap:28px 0}.w:nth-child(3){border-left:0}
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,248,241,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(42,26,16,.08);transform:translateY(110%);transition:transform .3s}.mbar.on{transform:none}.mbar .stores{width:100%}.mbar .btn{width:100%;height:52px}}"""
 body = f"""<header class="hero"><div class="in"><span class="chip r"><img src="icon.png" alt="">{e(a['ko_name'])}</span>{f'<span class="season r">{e(LB["SEASON"])}</span>' if SEASON else ''}<h1 class="r">{br(LB['H1'])}</h1><p class="lead r">{e(LB['LEAD'])}</p>
 <div class="get r">{store_btn(a)}<div class="qr"><img src="{QR}" alt="">{br(LB['QR'])}</div></div><p class="aw">{e(LB['AND'])} <a href="/tools/roulette/?from=lucky-bite">{e(LB['AND_R'])}</a> · <a href="/tools/ladder/?from=lucky-bite">{e(LB['AND_L'])}</a></p>
-<div class="trio r d1">{lb_rec('new-slot').replace('class="phone"', 'class="phone side l"', 1)}{lb_rec('hero-roulette-spin')}{lb_rec('tab2-together-croc').replace('class="phone"', 'class="phone side rr"', 1)}</div></div></header>
+<div class="stage r d1"><div class="plate"></div>{lb_rec('hero-roulette-spin')}</div></div></header>
 <section class="sit"><div class="in"><div class="sh r"><h2>{e(LB['SIT_T'])}</h2><p>{e(LB['SIT_B'])}</p></div><div class="tiles">{tiles}</div></div></section>
-<section class="games"><div class="sh r"><h2>{e(C['LB_GAMES_T'])}</h2></div><div class="belt">{strip1}{strip1.replace('<figure>', '<figure aria-hidden="true">')}</div><p class="names">{', '.join(e(g) for g in GAMES36)}</p></section>
+<section class="games"><div class="sh r"><h2>{e(C['LB_GAMES_T'])}</h2></div><div class="belt">{strip1}{strip1.replace('<figure>', '<figure aria-hidden="true">')}</div><div class="in"><div class="gcols r">{"".join(f'<div><h3>{e(t)}</h3><ul>{"".join(f"<li>{e(g)}{chr(60)}i>NEW{chr(60)}/i></li>" if g in NEW else f"<li>{e(g)}</li>" for g in gs)}</ul></div>' for t, gs in GCOLS)}</div></div></section>
 <section class="why"><div class="in"><div class="sh r"><h2>{e(LB['WHY_T'])}</h2></div><div class="wts">{whys}</div></div></section>
 <section class="pro"><div class="in"><div class="pbox r"><div><span class="k">{e(LB['PRO_K'])}</span><h2>{br(LB['PRO_T'])}</h2><p class="sub">{e(LB['PRO_B'])}</p>
 <div class="pl"><div><b>{e(LB['FAIR'])}</b><span>{e(LB['FAIR_B'])}</span></div><div><b>{e(LB['SIZE'])}</b><span>{e(LB['SIZE_B'])}</span></div></div></div>{lb_rec('rig-wheel-to-winner')}</div></div></section>
