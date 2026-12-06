@@ -291,9 +291,9 @@ GROUPS = [("당첨 뽑기", ["돌림판", "사다리타기", "제비뽑기", "�
           ("모여 뽑기", ["운명의 손가락", "악어 룰렛", "폭탄 돌리기", "풍선 터뜨리기", "번개 반응", "비밀 베팅", "라이어 게임", "해적 통", "가위바위보", "핀볼 대결"]),
           ("AI 게임", ["AI 밸런스 게임", "AI 마음대로", "AI 법정"]), ("카메라 게임", ["얼굴 룰렛", "웃으면 탈락", "눈싸움"]), ("숫자 추첨", ["번호 추첨"]),
           ("모임 도구", ["순서 정하기", "팀 나누기", "마니또 뽑기", "역할 뽑기", "경품 추첨", "연속 게임", "자리 배치"])]
-TABS = [("T1", "tab1-pick-battle-royale", ["14-new-slot", "16-new-luckcup", "18-new-fortune"]), ("T2", "tab2-together-croc", ["17-new-barrel", "19-new-rps", "15-new-pinball"]),
-        ("T3", "tab3-rank-race", ["@numbers", "@smile"]), ("T4", "tab4-tools-seats", ["08-team-lobby", "09-prize-draw-setup"])]
-def _ph(n): return phone(lb_old(n[1:]) if n.startswith("@") else lb_shot(n), "")
+TABS = [("T1", "tab1-pick-battle-royale", ["new-slot", "new-luckcup", "new-fortune"]), ("T2", "tab2-together-croc", ["new-barrel", "new-rps", "new-pinball"]),
+        ("T3", "tab3-rank-race", ["numbers-mixing"]), ("T4", "tab4-tools-seats", ["team-split", "prize-draw"])]  # 탭 화면은 모두 녹화(대표님 12-07: 모든 스크린샷에 애니메이션). 웃으면 탈락은 카메라라 못 찍어 뺌
+def _ph(n): return lb_rec(n)
 tabs_btn = "".join(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" data-t="{i}">{e(LB[t + "_TAB"])}</button>' for i, (t, _, _) in enumerate(TABS))
 tabs_pan = "".join(f'<div class="pan{" on" if i == 0 else ""}" data-t="{i}" role="tabpanel"><p class="pd">{e(LB[t + "_B"])}</p><div class="shots">{lb_rec(v)}{"".join(_ph(s) for s in ss)}</div></div>' for i, (t, v, ss) in enumerate(TABS))
 chips = "".join(f'<div class="grp"><h3>{e(g)}</h3><div class="cs">{"".join(f"<span{chr(32)}class={chr(34)}n{chr(34)}>{e(x)}<i>NEW</i></span>" if x in NEW else f"<span>{e(x)}</span>" for x in xs)}</div></div>' for g, xs in GROUPS)
@@ -341,7 +341,7 @@ body = f"""<header class="hero"><div class="in"><div class="r"><span class="chip
 <div class="games"><h3>{e(C['LB_GAMES_T'])}</h3>{chips}</div></div></section>
 <section class="pro"><div class="in"><div class="r"><span class="k">{e(LB['PRO_K'])}</span><h2>{br(LB['PRO_T'])}</h2><p class="sub">{e(LB['PRO_B'])}</p>
 <div class="extra"><div class="ex"><b>{e(LB['FAIR'])}</b><span>{e(LB['FAIR_B'])}</span><img src="{CR['fair']}" alt=""></div><div class="ex"><b>{e(LB['SIZE'])}</b><span>{e(LB['SIZE_B'])}</span><img src="{CR['size']}" alt=""></div></div></div>
-<div class="vis r d1">{phone(lb_shot('11-rig-result-winner'), LB['PRO_T'].replace('/', ''))}<div class="crop"><img src="{CR['rig']}" alt=""></div></div></div></section>
+<div class="vis r d1">{lb_rec('rig-wheel-to-winner')}<div class="crop"><img src="{CR['rig']}" alt=""></div></div></div></section>
 <section class="rule"><div class="in"><h2 class="r">{br(LB['RULE_T'])}</h2><p class="sub r">{e(LB['RULE_B'])}</p><div class="who">{WHO}</div></div></section>
 <section class="end r"><img src="icon.png" alt=""><h2>{e(LB['CTA'])}</h2>{store_btn(a)}<small><a href="{e(a['privacy'])}">{e(C['LINK_PRIVACY'])}</a></small></section>
 <div class="mbar">{store_btn(a)}</div>"""
