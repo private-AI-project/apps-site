@@ -291,7 +291,8 @@ GCOLS = [("당첨 뽑기", ["돌림판", "사다리타기", "제비뽑기", "동
          ("모임 도구", ["번호 추첨", "순서 정하기", "팀 나누기", "마니또 뽑기", "역할 뽑기", "경품 추첨", "연속 게임", "자리 배치"])]
 SEASON = datetime.date.today() <= datetime.date(2027, 1, 31)   # 연말 꼬리표는 1월까지만(대표님 방향)
 TILES = [("T1", "new-slot", "#FF7A3D", "#fff"), ("T2", "new-barrel", "#4F7CFF", "#fff"), ("T3", "tab3-rank-race", "#22B07D", "#fff"), ("T4", "tab4-tools-seats", "#8B5CF6", "#fff")]
-tiles = "".join(f'<div class="tile r{" d1" if i % 2 else ""}" style="background:{bg};color:{fg}"><h3>{e(LB[t + "_TAB"])}</h3><p>{e(LB[t + "_B"])}</p>{lb_rec(v)}</div>' for i, (t, v, bg, fg) in enumerate(TILES))
+TRES = {"T1": "11-rig-result-winner"}   # 결과 화면을 옆에 같이(대표님 12-07: 결과화면까지 보여줘야지)
+tiles = "".join(f'<div class="tile r{" d1" if i % 2 else ""}{" two" if t in TRES else ""}" style="background:{bg};color:{fg}"><h3>{e(LB[t + "_TAB"])}</h3><p>{e(LB[t + "_B"])}</p><div class="tp">{lb_rec(v)}{phone(lb_shot(TRES[t]), "결과 화면") if t in TRES else ""}</div></div>' for i, (t, v, bg, fg) in enumerate(TILES))
 STRIP = [("new-slot", "슬롯머신"), ("new-luckcup", "복불복 컵"), ("new-fortune", "포춘쿠키"), ("new-barrel", "해적 통"), ("new-rps", "가위바위보"), ("new-pinball", "핀볼 대결"), ("numbers-mixing", "번호 추첨"), ("team-split", "팀 나누기"), ("prize-draw", "경품 추첨")]
 strip1 = "".join(f'<figure>{lb_rec(v)}<figcaption>{e(n)}{"<i>NEW</i>" if n in NEW else ""}</figcaption></figure>' for v, n in STRIP)
 WHYS = [("WHY1", "02-presets-list"), ("WHY2", "04-lobby-absent-guest"), ("WHY3", "06-records-stats")]
@@ -310,7 +311,7 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .sit{padding:clamp(80px,10vw,140px) 0 clamp(40px,5vw,60px)}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .tile{position:relative;border-radius:36px;padding:clamp(32px,4vw,48px) clamp(28px,3.6vw,44px) 0;height:clamp(560px,52vw,640px);overflow:hidden;display:flex;flex-direction:column}
 .tile h3{font-size:clamp(28px,2.8vw,38px);letter-spacing:-.045em;line-height:1.15;font-weight:900;margin:0 0 12px}.tile p{font-size:16px;line-height:1.6;opacity:.88;margin:0;max-width:420px}
-.tile .phone{--w:clamp(230px,22vw,290px);margin:auto auto -90px;box-shadow:0 30px 60px rgba(0,0,0,.22)}
+.tile .tp{margin-top:auto;display:flex;justify-content:center;align-items:flex-end;gap:16px}.tile .phone{--w:clamp(230px,22vw,290px);margin:0 0 -90px;box-shadow:0 30px 60px rgba(0,0,0,.22)}.tile.two .phone{--w:clamp(180px,17vw,230px)}.tile.two .phone+.phone{margin-bottom:-30px}
 .games{padding:clamp(60px,8vw,110px) 0 clamp(80px,10vw,130px);overflow:hidden}.games .sh{margin-bottom:clamp(32px,4vw,48px)}
 .belt{display:flex;gap:28px;width:max-content;animation:belt 60s linear infinite}.belt:hover{animation-play-state:paused}@keyframes belt{to{transform:translateX(-50%)}}
 .belt figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}.belt .phone{--w:200px}.belt figcaption{font-weight:800;font-size:16px}.belt i{font-style:normal;font-size:11px;font-weight:900;margin-left:6px;color:#fff;background:#FF7A3D;padding:2px 6px;border-radius:6px;vertical-align:2px}
@@ -330,7 +331,7 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .end h2{font-size:clamp(30px,4.4vw,54px);letter-spacing:-.05em;font-weight:900;margin:0 0 30px}.end .btn.main{background:#fff;color:#FF7A3D;box-shadow:none}.end small{display:block;margin-top:20px;opacity:.85}.end small a{text-decoration:underline}
 .mbar{display:none}
 @media(max-width:900px){.qr{display:none}.stage{height:min(500px,120vw)}.stage .phone{--w:min(250px,64vw)}.stage .plate{border-radius:28px 28px 0 0}
-.tiles,.wts{grid-template-columns:minmax(0,1fr)}.tile{height:auto;min-height:560px}.tile .phone{margin-top:32px;--w:min(240px,62vw)}.wt{height:auto}.wt .phone{margin-top:28px;--w:min(220px,58vw)}.belt .phone{--w:150px}
+.tiles,.wts{grid-template-columns:minmax(0,1fr)}.tile{height:auto;min-height:560px}.tile .tp{margin-top:32px}.tile .phone{--w:min(240px,62vw)}.tile.two .phone{--w:min(160px,40vw)}.wt{height:auto}.wt .phone{margin-top:28px;--w:min(220px,58vw)}.belt .phone{--w:150px}
 .pbox{grid-template-columns:minmax(0,1fr);padding-top:36px}.pl{padding-bottom:10px}.pbox .phone{--w:min(170px,42vw)}.who{grid-template-columns:1fr 1fr;gap:28px 0}.w:nth-child(3){border-left:0}
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,248,241,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(42,26,16,.08);transform:translateY(110%);transition:transform .3s}.mbar.on{transform:none}.mbar .stores{width:100%}.mbar .btn{width:100%;height:52px}}"""
 body = f"""<header class="hero"><div class="in"><span class="chip r"><img src="icon.png" alt="">{e(a['ko_name'])}</span>{f'<span class="season r">{e(LB["SEASON"])}</span>' if SEASON else ''}<h1 class="r">{br(LB['H1'])}</h1><p class="lead r">{e(LB['LEAD'])}</p>
