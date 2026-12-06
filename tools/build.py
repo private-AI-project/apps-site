@@ -290,9 +290,10 @@ GCOLS = [("당첨 뽑기", ["돌림판", "사다리타기", "제비뽑기", "동
          ("순위 정하기", ["경마 레이스", "주사위", "10초 멈추기", "구슬 룰렛", "반응속도 측정"]), ("AI와 카메라", ["AI 밸런스 게임", "AI 마음대로", "AI 법정", "얼굴 룰렛", "웃으면 탈락", "눈싸움"]),
          ("모임 도구", ["번호 추첨", "순서 정하기", "팀 나누기", "마니또 뽑기", "역할 뽑기", "경품 추첨", "연속 게임", "자리 배치"])]
 SEASON = datetime.date.today() <= datetime.date(2027, 1, 31)   # 연말 꼬리표는 1월까지만(대표님 방향)
-TILES = [("T1", "new-slot", "#FF7A3D", "#fff"), ("T2", "new-barrel", "#4F7CFF", "#fff"), ("T3", "tab3-rank-race", "#22B07D", "#fff"), ("T4", "tab4-tools-seats", "#8B5CF6", "#fff")]
-TRES = {"T1": "11-rig-result-winner"}   # 결과 화면을 옆에 같이(대표님 12-07: 결과화면까지 보여줘야지)
-tiles = "".join(f'<div class="tile r{" d1" if i % 2 else ""}{" two" if t in TRES else ""}" style="background:{bg};color:{fg}"><h3>{e(LB[t + "_TAB"])}</h3><p>{e(LB[t + "_B"])}</p><div class="tp">{lb_rec(v)}{phone(lb_shot(TRES[t]), "결과 화면") if t in TRES else ""}</div></div>' for i, (t, v, bg, fg) in enumerate(TILES))
+TILES = [("T1", "@ladder", "#FF7A3D", "#fff"), ("T2", "new-barrel", "#4F7CFF", "#fff"), ("T3", "tab3-rank-race", "#22B07D", "#fff"), ("T4", "tab4-tools-seats", "#8B5CF6", "#fff")]
+TRES = {"T1": "11-rig-result-winner"}
+def lb_tv(v): return phone(lb_old(v[1:]), "사다리타기") if v.startswith("@") else lb_rec(v)   # 사다리타기 녹화가 오기 전까지 실제 캡처   # 결과 화면을 옆에 같이(대표님 12-07: 결과화면까지 보여줘야지)
+tiles = "".join(f'<div class="tile r{" d1" if i % 2 else ""}{" two" if t in TRES else ""}" style="background:{bg};color:{fg}"><h3>{e(LB[t + "_TAB"])}</h3><p>{e(LB[t + "_B"])}</p><div class="tp">{lb_tv(v)}{phone(lb_shot(TRES[t]), "결과 화면") if t in TRES else ""}</div></div>' for i, (t, v, bg, fg) in enumerate(TILES))
 STRIP = [("new-slot", "슬롯머신"), ("new-luckcup", "복불복 컵"), ("new-fortune", "포춘쿠키"), ("new-barrel", "해적 통"), ("new-rps", "가위바위보"), ("new-pinball", "핀볼 대결"), ("numbers-mixing", "번호 추첨"), ("team-split", "팀 나누기"), ("prize-draw", "경품 추첨")]
 strip1 = "".join(f'<figure>{lb_rec(v)}<figcaption>{e(n)}{"<i>NEW</i>" if n in NEW else ""}</figcaption></figure>' for v, n in STRIP)
 WHYS = [("WHY1", "02-presets-list"), ("WHY2", "04-lobby-absent-guest"), ("WHY3", "06-records-stats")]
