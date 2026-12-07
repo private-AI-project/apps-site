@@ -753,7 +753,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
   def ck_feat(k, vis, rev, cls=""): return f"""<section class="feat{' rev' if rev else ''} {cls}"><div class="in">{ck_tx(SCN[k])}<div class="vis r d1">{vis}</div></div></section>"""
   SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
   RES = sc["s1_library"]
-  feats_a = ck_feat("s9_free", phone(S["s9_free"], T["alt"]["free"]) + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="{e(T["alt"]["free_card"])}" loading="lazy">', False)   # 1.5
+  feats_a = ""   # 무료 고전 받기는 아래 '파일이 아직 없을 때' 자리로(대표님 12-07 개편: 받아 둔 파일을 읽는 사람이 먼저)
   # 1.7.0(판 카드 #813, 책칸 세션 요청): 이어 읽기 알림 — 책장 맨 위 제안 카드가 보이는 실제 캡처(한·일만 있음, 다른 언어는 옛 책장 화면)
   if os.path.exists(os.path.join(RAW, "s11_resume.png")):
       RSM = save(os.path.join(RAW, "s11_resume.png"), f"{D}/s11_resume.webp", 900); CK_RSM = ck_crop("s11_resume", (61, 402, 1259, 828), "card-resume")
@@ -761,12 +761,13 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
   else:
       res_vis = phone(S["s1_library"], T["alt"]["resume"])
   feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{res_vis}</div></div></section>"""
+  feats_a += ck_feat("s10_wifi", phone(S["s10_wifi"], T["alt"]["wifi"]) + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="{e(T["alt"]["wifi_card"])}" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)   # 12-07: 여러 권 한 번에 넣기를 앞으로
   # 다른 언어는 원문만 있는 그 언어 화면 캡처가 없어 번역 화면 한 장(한국어 원문 화면은 아래 메뉴가 한국어라 쓰지 않음)
-  feats_a += ck_feat("s3_translate", (f"""<div class="phone tr"><img src="{S['s3_original']}" alt="{e(T['alt']['original'])}" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="{e(T['alt']['translate'])}" loading="lazy"></div>""" if lang == "ko" else phone(S["s3_translate"], T["alt"]["translate"])), False)
+  feats_a += ck_feat("s3_translate", (f"""<div class="phone tr"><img src="{S['s3_original']}" alt="{e(T['alt']['original'])}" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="{e(T['alt']['translate'])}" loading="lazy"></div>""" if lang == "ko" else phone(S["s3_translate"], T["alt"]["translate"])), True)
   feats = ck_feat("s5_webtoon", f"""<div class="phone"><div class="scr"><img src="{WT}" alt="{e(T['alt']['webtoon'])}" id="wti"></div></div>""", True, "wt")
   feats += ck_feat("s6_mark", phone(S["s6_mark"], T["alt"]["mark"]) + f'<img class="cardup" style="top:56%" src="{CK_MARK}" alt="{e(T["alt"]["mark_card"])}" loading="lazy">', False)
   feats += ck_feat("s7_pdf", phone(S["s7_pdf"], T["alt"]["pdf"]) + f'<img class="cardup" style="top:50%" src="{CK_TOC}" alt="{e(T["alt"]["toc"])}" loading="lazy">', True)
-  feats += ck_feat("s10_wifi", phone(S["s10_wifi"], T["alt"]["wifi"]) + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="{e(T["alt"]["wifi_card"])}" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)
+  feats += ck_feat("s9_free", phone(S["s9_free"], T["alt"]["free"]) + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="{e(T["alt"]["free_card"])}" loading="lazy">', False)   # 1.5 → 12-07 아래로
   faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in m["faq"])
   rd, ts = sc["s2_reader"], sc["s4_tts"]
   body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(name)}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a, lang=lang)}
