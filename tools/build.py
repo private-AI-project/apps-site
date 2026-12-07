@@ -754,7 +754,13 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
   SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
   RES = sc["s1_library"]
   feats_a = ck_feat("s9_free", phone(S["s9_free"], T["alt"]["free"]) + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="{e(T["alt"]["free_card"])}" loading="lazy">', False)   # 1.5
-  feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{phone(S["s1_library"], T["alt"]["resume"])}</div></div></section>"""
+  # 1.7.0(판 카드 #813, 책칸 세션 요청): 이어 읽기 알림 — 책장 맨 위 제안 카드가 보이는 실제 캡처(한·일만 있음, 다른 언어는 옛 책장 화면)
+  if os.path.exists(os.path.join(RAW, "s11_resume.png")):
+      RSM = save(os.path.join(RAW, "s11_resume.png"), f"{D}/s11_resume.webp", 900); CK_RSM = ck_crop("s11_resume", (61, 402, 1259, 828), "card-resume")
+      res_vis = phone(RSM, T["alt"]["resume"]) + f'<img class="cardup pulse" style="top:14%" src="{CK_RSM}" alt="{e(T["alt"]["resume"])}" loading="lazy">'
+  else:
+      res_vis = phone(S["s1_library"], T["alt"]["resume"])
+  feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{res_vis}</div></div></section>"""
   # 다른 언어는 원문만 있는 그 언어 화면 캡처가 없어 번역 화면 한 장(한국어 원문 화면은 아래 메뉴가 한국어라 쓰지 않음)
   feats_a += ck_feat("s3_translate", (f"""<div class="phone tr"><img src="{S['s3_original']}" alt="{e(T['alt']['original'])}" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="{e(T['alt']['translate'])}" loading="lazy"></div>""" if lang == "ko" else phone(S["s3_translate"], T["alt"]["translate"])), False)
   feats = ck_feat("s5_webtoon", f"""<div class="phone"><div class="scr"><img src="{WT}" alt="{e(T['alt']['webtoon'])}" id="wti"></div></div>""", True, "wt")
