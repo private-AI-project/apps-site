@@ -284,6 +284,12 @@ def lb_old(name): return save(os.path.join(a["raw_dir"], name + ".png"), f"{D18}
 # 2차(12-07, 대표님: 너무 못생겼잖아 … 레이아웃과 UI UX를 분석하던가 / 모든 스크린샷에 애니메이션): 레퍼런스 Flighty·Gentler Streak·Partiful 결 —
 # 캡처 조각 덧대기 없이 폰을 통째로, 상황마다 단색 타일 하나+녹화 폰 하나(타일 아래로 잘림), 게임 가짓수는 흘러가는 폰 띠, 큰 제목·짧은 설명·넓은 여백.
 QR = save(f"{V18}/qr.png", f"{D18}/qr.png", 240, "PNG")
+# QR 은 한 주소(/lucky-bite/get/)만 담고, 찍은 폰에 따라 보낸다: 아이폰 → App Store, 안드로이드 → Play(공개되면, 그 전엔 웹 돌림판), 그 밖 → 소개 페이지. 스토어가 늘어도 QR 은 그대로(대표님 12-07: 구글 스토어 배포하면 어떻게 대응할거임)
+os.makedirs(f"{D18}/get", exist_ok=True)
+_and = a.get("play") or "/tools/roulette/?from=lucky-bite-qr"
+open(f"{D18}/get/index.html", "w").write(f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{e(a["ko_name"])} 받기</title>
+<script>var u=navigator.userAgent,i=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),d=/Android/.test(u);location.replace(i?{json.dumps(a["store"])}:d?{json.dumps(_and)}:"/lucky-bite/");</script></head>
+<body style="font-family:sans-serif;padding:40px 20px;text-align:center"><p><a href="{e(a["store"])}">App Store</a>{f' · <a href="{e(a["play"])}">Google Play</a>' if a.get("play") else ""}</p></body></html>''')
 NEW = {"핀볼 대결", "가위바위보", "해적 통", "복불복 컵", "포춘쿠키", "슬롯머신"}
 GCOLS = [("당첨 뽑기", ["돌림판", "사다리타기", "제비뽑기", "동전 던지기", "스크래치 복권", "인형뽑기", "번호 찜 추첨", "이름 배틀로얄", "이름 서바이벌", "야바위 컵", "다트", "복불복 컵", "포춘쿠키", "슬롯머신"]),
          ("모여 뽑기", ["운명의 손가락", "악어 룰렛", "폭탄 돌리기", "풍선 터뜨리기", "번개 반응", "비밀 베팅", "라이어 게임", "해적 통", "가위바위보", "핀볼 대결"]),
@@ -331,12 +337,12 @@ css = PRETENDARD + """body{font-family:"Pretendard Variable",Pretendard,sans-ser
 .end{background:#FF7A3D;color:#fff;text-align:center;padding:clamp(64px,8vw,110px) 24px;border-radius:clamp(32px,4vw,48px);margin:0 auto 30px;max-width:1088px;width:calc(100% - 2*clamp(20px,5vw,56px))}.end img{width:96px;height:96px;border-radius:24px;margin:0 auto 24px;box-shadow:0 14px 30px rgba(0,0,0,.18)}
 .end h2{font-size:clamp(30px,4.4vw,54px);letter-spacing:-.05em;font-weight:900;margin:0 0 30px}.end .btn.main{background:#fff;color:#FF7A3D;box-shadow:none}.end small{display:block;margin-top:20px;opacity:.85}.end small a{text-decoration:underline}
 .mbar{display:none}
-@media(max-width:900px){.qr{display:none}.stage{height:min(500px,120vw)}.stage .phone{--w:min(250px,64vw)}.stage .phone.sd{--w:min(190px,48vw);top:56px}.stage .phone.l{right:calc(50% + min(250px,64vw)/2 + 12px)}.stage .phone.r{left:calc(50% + min(250px,64vw)/2 + 12px)}.stage .plate{border-radius:28px 28px 0 0}
+@media(max-width:900px){.qr{display:none}.stage{height:min(500px,120vw)}.stage .phone{--w:min(250px,64vw)}.stage{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}.stage .plate{left:16px;right:16px}.stage .phone.sd{--w:min(190px,48vw);top:56px}.stage .phone.l{right:calc(50% + min(250px,64vw)/2 + 12px)}.stage .phone.r{left:calc(50% + min(250px,64vw)/2 + 12px)}.stage .plate{border-radius:28px 28px 0 0}
 .tiles,.wts{grid-template-columns:minmax(0,1fr)}.tile{height:auto;min-height:560px}.tile .tp{margin-top:32px}.tile .phone{--w:min(240px,62vw)}.tile.two .phone{--w:min(160px,40vw)}.wt{height:auto}.wt .phone{margin-top:28px;--w:min(220px,58vw)}.belt .phone{--w:150px}
 .pbox{grid-template-columns:minmax(0,1fr);padding-top:36px}.pl{padding-bottom:10px}.pbox .phone{--w:min(240px,62vw)}.who{grid-template-columns:1fr 1fr;gap:28px 0}.w:nth-child(3){border-left:0}
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,248,241,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(42,26,16,.08);transform:translateY(110%);transition:transform .3s}.mbar.on{transform:none}.mbar .stores{width:100%}.mbar .btn{width:100%;height:52px}}"""
 body = f"""<header class="hero"><div class="in"><span class="chip r"><img src="icon.png" alt="">{e(a['ko_name'])}</span>{f'<span class="season r">{e(LB["SEASON"])}</span>' if SEASON else ''}<h1 class="r">{br(LB['H1'])}</h1><p class="lead r">{e(LB['LEAD'])}</p>
-<div class="get r">{store_btn(a)}<div class="qr"><img src="{QR}" alt="">{br(LB['QR'])}</div></div><p class="aw">{e(LB['AND'])} <a href="/tools/roulette/?from=lucky-bite">{e(LB['AND_R'])}</a> · <a href="/tools/ladder/?from=lucky-bite">{e(LB['AND_L'])}</a></p>
+<div class="get r">{store_btn(a)}<div class="qr"><img src="{QR}" alt="">{br(LB['QR_ALL'] if a.get('play') else LB['QR'])}</div></div>{'' if a.get('play') else f'<p class="aw">{e(LB["AND"])} <a href="/tools/roulette/?from=lucky-bite">{e(LB["AND_R"])}</a> · <a href="/tools/ladder/?from=lucky-bite">{e(LB["AND_L"])}</a></p>'}
 <div class="stage r d1"><div class="plate"></div>{phone(lb_shot('hero-ladder', 700), '사다리타기', 'sd l')}{lb_rec('hero-roulette-spin')}{phone(lb_shot('01-home-random-game', 700), '모임 명단과 게임 목록', 'sd r')}</div></div></header>
 <section class="sit"><div class="in"><div class="sh r"><h2>{e(LB['SIT_T'])}</h2><p>{e(LB['SIT_B'])}</p></div><div class="tiles">{tiles}</div></div></section>
 <section class="games"><div class="sh r"><h2>{e(C['LB_GAMES_T'])}</h2></div><div class="belt">{strip1}{strip1.replace('<figure>', '<figure aria-hidden="true">')}</div><div class="in"><div class="gcols r">{"".join(f'<div><h3>{e(t)}</h3><ul>{"".join(f"<li>{e(g)}{chr(60)}i>NEW{chr(60)}/i></li>" if g in NEW else f"<li>{e(g)}</li>" for g in gs)}</ul></div>' for t, gs in GCOLS)}</div></div></section>
