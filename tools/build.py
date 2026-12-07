@@ -739,6 +739,9 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
 .phone.tr img.b{position:absolute;left:calc(var(--w)*.034);top:calc(var(--w)*.034);width:calc(100% - var(--w)*.068);height:calc(100% - var(--w)*.068);animation:trx 7s ease-in-out infinite}@keyframes trx{0%,22%{opacity:0}34%,88%{opacity:1}100%{opacity:0}}
 .cardup{position:absolute;left:50%;width:calc(var(--w)*1.16);border-radius:calc(var(--w)*.05);border:1px solid rgba(255,255,255,.18);box-shadow:0 26px 60px rgba(0,0,0,.65);transform:translate(-50%,0);animation:cup 6.5s cubic-bezier(.2,.8,.2,1) infinite}@keyframes cup{0%{opacity:0;transform:translate(-50%,46px)}14%,82%{opacity:1;transform:translate(-50%,0)}94%,100%{opacity:0;transform:translate(-50%,46px)}}
 .cardup.pulse{animation:cpl 6s ease-in-out infinite}@keyframes cpl{0%,100%{transform:translate(-50%,0) scale(1)}12%{transform:translate(-50%,0) scale(1.06)}24%{transform:translate(-50%,0) scale(1)}}
+.tab{position:relative;width:min(100%,460px);aspect-ratio:2064/2752;border-radius:28px;background:#0b0b0d;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.5)}.tab:before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}.tab img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+.ipad .vis{justify-content:flex-start;padding-bottom:40px}.ipad .vis .phone{position:absolute;right:0;bottom:0;--w:clamp(130px,min(13vw,22vh),170px);animation:ipf 6s ease-in-out infinite}@keyframes ipf{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-16px) rotate(-1deg)}}
+.get{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.qr{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.5;color:#8A93AD;text-align:left}.qr img{width:72px;height:72px;border-radius:10px;background:#fff;padding:5px}@media(max-width:900px){.qr{display:none}}
 .faq{padding:clamp(56px,7vw,90px) 0;border-top:1px solid #1B2135}.faq .in{max-width:820px}.faq h2{font-family:"Nanum Myeongjo",serif;font-size:clamp(24px,3vw,34px);font-weight:800;margin:0 0 22px}.faq details{border-bottom:1px solid #232A42;padding:18px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px}.faq p{margin:12px 0 0;color:#8A93AD;line-height:1.75}
 @media(max-width:900px){.hero .in,.page .in,.tts .in,.feat .in,.why .grid{grid-template-columns:minmax(0,1fr)}.feat.rev .tx{order:0}.stage{height:420px;gap:12px}.stage .phone{--w:min(42vw,170px)}.stage .phone:last-child{margin-top:50px}.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.paper{height:400px}}"""
   stars = "".join(f'<i class="star" style="left:{x}%;top:{y}%;animation-delay:-{d}s"></i>' for x, y, d in [(8,12,0),(22,30,1.2),(46,8,2.4),(64,22,.6),(84,10,3.1),(92,40,1.8),(30,70,2.7),(74,66,.3),(56,86,3.6),(12,54,1.1)])
@@ -753,7 +756,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
   def ck_feat(k, vis, rev, cls=""): return f"""<section class="feat{' rev' if rev else ''} {cls}"><div class="in">{ck_tx(SCN[k])}<div class="vis r d1">{vis}</div></div></section>"""
   SCN = {x["kicker"]: x for x in m["scenes"]}; SCN.update(sc)          # 책장 화면은 첫 화면과 이어 읽기 구간에서 같이 써서 구간은 따로 찾음
   RES = sc["s1_library"]
-  feats_a = ck_feat("s9_free", phone(S["s9_free"], T["alt"]["free"]) + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="{e(T["alt"]["free_card"])}" loading="lazy">', False)   # 1.5
+  feats_a = ""   # 무료 고전 받기는 아래 '파일이 아직 없을 때' 자리로(대표님 12-07 개편: 받아 둔 파일을 읽는 사람이 먼저)
   # 1.7.0(판 카드 #813, 책칸 세션 요청): 이어 읽기 알림 — 책장 맨 위 제안 카드가 보이는 실제 캡처(한·일만 있음, 다른 언어는 옛 책장 화면)
   if os.path.exists(os.path.join(RAW, "s11_resume.png")):
       RSM = save(os.path.join(RAW, "s11_resume.png"), f"{D}/s11_resume.webp", 900); CK_RSM = ck_crop("s11_resume", (61, 402, 1259, 828), "card-resume")
@@ -761,15 +764,33 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#0E1220;
   else:
       res_vis = phone(S["s1_library"], T["alt"]["resume"])
   feats_a += f"""<section class="feat rev"><div class="in">{ck_tx(RES)}<div class="vis r d1">{res_vis}</div></div></section>"""
+  feats_a += ck_feat("s10_wifi", phone(S["s10_wifi"], T["alt"]["wifi"]) + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="{e(T["alt"]["wifi_card"])}" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)   # 12-07: 여러 권 한 번에 넣기를 앞으로
+  # 12-07(대표님: 아이패드로도 볼 수 있다는 걸 알 수 있어야): 실제 아이패드 캡처(스토어 스크린샷 원본)에 아이폰을 겹쳐서. 아이패드 사용은 무료, 기기 사이 이어 읽기는 Pro(설명에만)
+  IP = os.path.join(RAW, "ipad", "s1_library.png")
+  if m.get("ipad") and os.path.exists(IP):
+      IPD = save(IP, f"{D}/ipad_library.webp", 1100)
+      feats_a += f"""<section class="feat rev ipad"><div class="in">{ck_tx(m['ipad'])}<div class="vis r d1"><div class="tab"><img src="{IPD}" alt="{e(m['ipad']['alt'])}" loading="lazy"></div>{phone(S['s2_reader'], T['alt']['reader'])}</div></div></section>"""
   # 다른 언어는 원문만 있는 그 언어 화면 캡처가 없어 번역 화면 한 장(한국어 원문 화면은 아래 메뉴가 한국어라 쓰지 않음)
   feats_a += ck_feat("s3_translate", (f"""<div class="phone tr"><img src="{S['s3_original']}" alt="{e(T['alt']['original'])}" loading="lazy"><img class="b" src="{S['s3_translate']}" alt="{e(T['alt']['translate'])}" loading="lazy"></div>""" if lang == "ko" else phone(S["s3_translate"], T["alt"]["translate"])), False)
   feats = ck_feat("s5_webtoon", f"""<div class="phone"><div class="scr"><img src="{WT}" alt="{e(T['alt']['webtoon'])}" id="wti"></div></div>""", True, "wt")
   feats += ck_feat("s6_mark", phone(S["s6_mark"], T["alt"]["mark"]) + f'<img class="cardup" style="top:56%" src="{CK_MARK}" alt="{e(T["alt"]["mark_card"])}" loading="lazy">', False)
   feats += ck_feat("s7_pdf", phone(S["s7_pdf"], T["alt"]["pdf"]) + f'<img class="cardup" style="top:50%" src="{CK_TOC}" alt="{e(T["alt"]["toc"])}" loading="lazy">', True)
-  feats += ck_feat("s10_wifi", phone(S["s10_wifi"], T["alt"]["wifi"]) + f'<img class="cardup pulse" style="top:18%" src="{CK_WIFI}" alt="{e(T["alt"]["wifi_card"])}" loading="lazy">', False)   # 1.5: 음량 버튼 구간 대신(음량 버튼은 아래 작은 카드에 있음)
+  feats += ck_feat("s9_free", phone(S["s9_free"], T["alt"]["free"]) + f'<img class="cardup" style="top:30%" src="{CK_FREE}" alt="{e(T["alt"]["free_card"])}" loading="lazy">', False)   # 1.5 → 12-07 아래로
+  # 12-07(대표님: QR 넣어도 되는 거 아님?): PC로 보는 사람이 폰 카메라로 찍으면 /chaekkan/get/ → 아이폰·아이패드는 App Store, 그 밖은 이 페이지(뽑기 한입과 같은 방식)
+  qr_html = ""
+  if m.get("qr"):
+      qn = "qr" if lang == "ko" else f"qr_{lang}"
+      if os.path.exists(f"raw/chaekkan/qr/{qn}.png"):
+          QRF = save(f"raw/chaekkan/qr/{qn}.png", f"{D}/qr.png", 240, "PNG")
+          st = a["store"] if lang == "ko" else f"https://apps.apple.com/{CC[lang]}/app/id{a['id']}"
+          back = "/chaekkan/" if lang == "ko" else f"/{lang}/chaekkan/"
+          os.makedirs(f"{D}/get", exist_ok=True)
+          open(f"{D}/get/index.html", "w").write(f'''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{e(name)}</title>
+<script>var u=navigator.userAgent,i=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);location.replace(i?{json.dumps(st)}:{json.dumps(back)});</script></head><body style="font-family:sans-serif;padding:40px 20px;text-align:center"><p><a href="{e(st)}">App Store</a></p></body></html>''')
+          qr_html = f'<div class="qr"><img src="{QRF}" alt="">{br(m["qr"])}</div>'
   faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in m["faq"])
   rd, ts = sc["s2_reader"], sc["s4_tts"]
-  body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(name)}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p>{store_btn(a, lang=lang)}
+  body = f"""<header class="hero">{stars}<div class="in"><div class="r"><span class="chip"><img src="icon.png" alt="">{e(name)}</span><h1>{br(m['hero_title'])}</h1><p>{e(m['hero_sub'])}</p><div class="get">{store_btn(a, lang=lang)}{qr_html}</div>
 <div class="hstats">{''.join(f'<div><b>{e(n)}</b><span>{e(l)}</span></div>' for n,l in m['stats'])}</div></div>
 <div class="stage r d1"><i class="glow"></i>{phone(S['s1_library'], T['alt']['library'])}{phone(S['s2_reader'], T['alt']['reader'])}</div></div></header>
 <section class="page"><div class="in"><div class="r"><span class="k">{e(rd['kicker'])}</span><h2>{br(rd['title'])}</h2><p class="d">{e(rd['body'])}</p>
