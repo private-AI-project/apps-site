@@ -1126,8 +1126,66 @@ open(f"{OUT}/index.html", "w").write(page("/", "Importants Studio | 아이폰 �
     f'<header class="hero"><div class="in r"><h1>{br(C["STUDIO_HEADLINE"])}</h1><p>{e(C["STUDIO_SUB"])}</p></div></header><div class="in wall">{cards}</div>{svc_cards}',
     extra="".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (org, site, lst))))
 
+
+# 층간소음 신고 순서 안내(판 카드 #1076, 2026-12-19, 대표님 '일단 진행해봐'): 네이버 '층간소음 신고' 월 13,030 · '해결방법' 6,570 — 앱 밖에서 방법을 찾는 사람에게 닿는 페이지 하나.
+# 문장 tools/noise_report.json(FloorLog 세션 사실 확인·문구 세션 검토). 그림은 실제 앱 캡처(해결 탭 raw/floorlog/steps.png, 관리사무소 알림 서류 paper.png)만. 받기 링크 ct=noise-report
+NR = L("noise_report.json") if os.path.exists("tools/noise_report.json") else None
+if NR and not OLD:
+    _a = A["floorlog"]; _bg, _fg, _ac = TONE["floorlog"]; _D = f"{OUT}/floorlog/noise-report"; os.makedirs(_D, exist_ok=True)
+    _steps_img = save("raw/floorlog/steps.png", f"{_D}/steps.webp", 760); _paper = save("raw/floorlog/paper.png", f"{_D}/paper.webp", 900)
+    _rec = save("raw/floorlog/record.png", f"{_D}/record.webp", 760)
+    _chips = "".join(f'<a href="#s{i+1}" data-i="{i}"><b>{i+1}</b><span>{e(x["name"])}</span></a>' for i, x in enumerate(NR["steps"]))
+    def _step(i, x):
+        tag = f'<span class="tag">{e(x["tag"])}</span>' if x.get("tag") else ""
+        ps = "".join(f"<p>{e(t)}</p>" for t in x["p"]); li = "".join(f"<li>{e(t)}</li>" for t in x["li"])
+        ev = "".join(f"<li>{e(t)}</li>" for t in x["ev"])
+        lk = f'<a class="ext" href="{e(x["link"][1])}" target="_blank" rel="noopener">{e(x["link"][0])} ↗</a>' if x.get("link") else ""
+        fig = f'<figure class="paper r d1"><img src="{_paper}" alt="FloorLog 가 만든 관리사무소 알림 서류" loading="lazy" width="900" height="1273"></figure>' if x.get("img") == "paper" else ""
+        return (f'<section class="st{" has" if fig else ""}" id="s{i+1}"><div class="in"><div class="tx"><div class="num r">{i+1}</div><h2 class="r">{e(x["h"])}{tag}</h2><div class="r d1">{ps}<ul class="facts">{li}</ul>{lk}</div>'
+                f'<div class="ev r d2"><h3>{e(x["ev_t"])}</h3><ul>{ev}</ul></div><p class="app r d2"><img src="../icon.png" alt="" width="28" height="28">{e(x["app"])}</p></div>{fig}</div></section>')
+    _body = (f'<header class="nrh"><div class="in"><div class="tx r"><span class="k">FloorLog 안내</span><h1>{e(NR["h1"])}</h1><p>{e(NR["lead"])}</p>'
+             f'<div class="flow">{"".join(f"<span style=--i:{i}>{e(x["name"])}</span>" for i, x in enumerate(NR["steps"]))}</div></div>'
+             f'<div class="nrph r d1"><img src="{_steps_img}" alt="FloorLog 해결 탭 — 다섯 단계" width="760" height="1652"></div></div></header>'
+             f'<div class="chips"><div class="in"><div class="bar"><i></i></div>{_chips}</div></div>'
+             + "".join(_step(i, x) for i, x in enumerate(NR["steps"]))
+             + f'<section class="nrend"><div class="in"><div class="tx r"><h2>{e(NR["end_h"])}</h2><p>{e(NR["end_p"])}</p>{store_btn(_a)}</div><div class="nrph r d1"><img src="{_rec}" alt="FloorLog 소음 기록 화면" loading="lazy" width="760" height="1652"></div></div></section>'
+             + '<section class="guide"><div class="in"><div class="gfaq r"><h2>자주 묻는 질문</h2>' + "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in NR["faq"]) + '</div></div></section>')
+    _css = (f"body{{background:{_bg};color:{_fg}}}nav{{background:color-mix(in srgb,{_bg} 82%,transparent)}}:root{{--ac:{_ac}}}"
+            ".r{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.r.on{opacity:1;transform:none}.d1{transition-delay:.1s}.d2{transition-delay:.2s}"
+            ".nrh{padding:clamp(48px,7vw,96px) 0 clamp(32px,4vw,56px)}.nrh .in{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,72px);align-items:center}"
+            ".k{display:inline-block;font-size:14px;font-weight:700;color:var(--ac);margin-bottom:14px}.nrh h1{font-size:clamp(32px,4.6vw,56px);line-height:1.2;letter-spacing:-.04em;margin:0 0 18px}.nrh p{font-size:clamp(17px,1.6vw,20px);line-height:1.7;opacity:.8;margin:0 0 26px}"
+            ".flow{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center}.flow span{font-size:14px;font-weight:700;padding:8px 13px;border-radius:99px;background:#fff;opacity:0;transform:translateX(-10px);animation:fin .5s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.12s)}"
+            ".flow span:not(:last-child)::after{content:'→';margin-left:10px;opacity:.35;font-weight:400}@keyframes fin{to{opacity:1;transform:none}}"
+            ".nrph img{width:100%;height:auto;max-width:320px;margin:0 auto;border-radius:38px;box-shadow:0 30px 70px rgba(29,43,43,.22),0 0 0 8px #1D2B2B}"
+            ".chips{position:sticky;top:62px;z-index:20;background:color-mix(in srgb," + _bg + " 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(29,43,43,.08)}"
+            ".chips .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:12px;position:relative}.chips .in::-webkit-scrollbar{display:none}"
+            ".chips a{display:flex;align-items:center;gap:7px;flex:none;padding:7px 13px 7px 7px;border-radius:99px;font-size:14px;font-weight:600;opacity:.55;transition:opacity .25s,background .25s}.chips a b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(29,43,43,.1);font-size:13px;transition:background .25s,color .25s}"
+            ".chips a.on{opacity:1;background:#fff}.chips a.on b{background:var(--ac);color:#fff}.chips .bar{position:absolute;left:clamp(20px,5vw,56px);right:clamp(20px,5vw,56px);bottom:0;height:2px;background:rgba(29,43,43,.08)}.chips .bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s linear}"
+            ".st{padding:clamp(56px,7vw,96px) 0;border-bottom:1px solid rgba(29,43,43,.08);scroll-margin-top:120px}.st .in{display:grid;grid-template-columns:minmax(0,720px) 1fr;gap:clamp(28px,5vw,64px);align-items:start}"
+            ".num{font-size:clamp(56px,7vw,88px);font-weight:800;line-height:1;color:var(--ac);letter-spacing:-.05em;margin-bottom:10px}.st h2{font-size:clamp(26px,3vw,38px);line-height:1.3;letter-spacing:-.035em;margin:0 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}"
+            ".tag{font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(29,43,43,.08);letter-spacing:0}.st p{font-size:17px;line-height:1.8;opacity:.85;margin:0 0 14px}"
+            ".facts{margin:0 0 18px;padding:0;list-style:none}.facts li{position:relative;padding:0 0 10px 18px;font-size:16.5px;line-height:1.75;opacity:.85}.facts li::before{content:'';position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--ac)}"
+            ".ext{display:inline-block;margin:0 0 18px;font-weight:700;color:var(--ac);border-bottom:1px solid currentColor}"
+            ".ev{background:#fff;border-radius:22px;padding:22px 24px;margin:8px 0 18px}.ev h3{font-size:15px;margin:0 0 10px;color:var(--ac)}.ev ul{margin:0;padding-left:20px}.ev li{font-size:16px;line-height:1.75;margin-bottom:4px}"
+            ".app{display:flex;gap:12px;align-items:flex-start;font-size:16px!important;line-height:1.7;opacity:1!important}.app img{width:28px;height:28px;border-radius:7px;flex:none;margin-top:2px}"
+            ".paper{margin:0;position:sticky;top:140px;justify-self:end;width:100%;max-width:400px}.paper img{width:100%;height:auto;border-radius:10px;box-shadow:0 24px 60px rgba(29,43,43,.18);transform:rotate(1.5deg);transition:transform .6s cubic-bezier(.2,.7,.2,1)}.paper:hover img{transform:rotate(0) scale(1.02)}"
+            ".nrend{padding:clamp(64px,8vw,110px) 0}.nrend .in{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,72px);align-items:center}.nrend h2{font-size:clamp(28px,3.6vw,44px);line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}.nrend p{font-size:18px;line-height:1.75;opacity:.82;margin:0 0 26px}"
+            ".btn.main{display:inline-flex;align-items:center;gap:9px;padding:15px 26px;border-radius:99px;background:#1D2B2B;color:#fff;font-weight:700;font-size:17px}.stores{display:inline-flex;gap:10px;flex-wrap:wrap}"
+            "@media(max-width:820px){.nrh .in,.st .in,.nrend .in{grid-template-columns:minmax(0,1fr)}.paper img{transform:none}.nrph img{max-width:240px}.paper{position:static}.nrh{padding-top:32px}}"
+            "@media(prefers-reduced-motion:reduce){.r,.flow span{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}}" + GUIDE_CSS)
+    _js = ("{const ch=[...document.querySelectorAll('.chips a')],ss=ch.map(a=>document.querySelector(a.getAttribute('href'))),bar=document.querySelector('.chips .bar i');"
+           "const up=()=>{let k=-1;ss.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.45)k=i});ch.forEach((a,i)=>a.classList.toggle('on',i===k));"
+           "const f=ss[0].getBoundingClientRect().top+scrollY,l=ss[ss.length-1],t=l.getBoundingClientRect().bottom+scrollY;bar.style.width=Math.max(0,Math.min(100,(scrollY+innerHeight*.45-f)/(t-f)*100))+'%';"
+           "if(k>=0){const a=ch[k],p=a.parentElement;p.scrollTo({left:a.offsetLeft-p.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})}};addEventListener('scroll',up,{passive:true});up()}"
+           "document.querySelectorAll('.storebtn').forEach(b=>{if(/ct=/.test(b.href))b.href=b.href.replace(/ct=[^&]*/,'ct=noise-report')});")
+    _ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in NR["faq"]]}
+    _how = {"@context": "https://schema.org", "@type": "HowTo", "name": NR["h1"], "description": NR["lead"], "step": [{"@type": "HowToStep", "position": i + 1, "name": x["h"], "url": f"{BASE}/floorlog/noise-report/#s{i+1}", "text": " ".join(x["p"] + x["li"])} for i, x in enumerate(NR["steps"])]}
+    _crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Importants Studio", "item": f"{BASE}/"}, {"@type": "ListItem", "position": 2, "name": "FloorLog", "item": f"{BASE}/floorlog/"}, {"@type": "ListItem", "position": 3, "name": "층간소음 신고 순서", "item": f"{BASE}/floorlog/noise-report/"}]}
+    _extra = "".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (_ld, _how, _crumbs)) + f'\n<meta name="apple-itunes-app" content="app-id={_a["id"]}">'
+    open(f"{_D}/index.html", "w").write(page("/floorlog/noise-report/", NR["title"], NR["desc"], _css, _body, _js, _extra, icon="/floorlog/icon.png", og="/floorlog/og.png"))
+
 today = datetime.date.today().isoformat()
-open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps] + [f"/{sl}/" for sl in SVC] + [lp for a in apps for l, lp in ALTS.get(a['slug'], {}).items() if l != "ko"]) + "</urlset>\n")
+open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod></url>" for p in ["/"] + [f"/{a['slug']}/" for a in apps] + [f"/{sl}/" for sl in SVC] + (["/floorlog/noise-report/"] if NR else []) + [lp for a in apps for l, lp in ALTS.get(a['slug'], {}).items() if l != "ko"]) + "</urlset>\n")
 open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /review/\nSitemap: {BASE}/sitemap.xml\n")
 rss = "".join(f"<item><title>{e(a['seo']['store_name'])}</title><link>{BASE}/{a['slug']}/</link><guid>{BASE}/{a['slug']}/</guid><description>{e(a['seo']['description'])}</description></item>" for a in apps)
 open(f"{OUT}/rss.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Importants Studio</title><link>{BASE}/</link><description>{e(C["STUDIO_SUB"])}</description><language>ko</language><lastBuildDate>{datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>{rss}</channel></rss>\n')
